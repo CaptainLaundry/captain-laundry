@@ -18,7 +18,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   pants: { name: 'Pants Walker', hp: 55, speed: 30, dmg: 11, xp: 5, r: 8, kbResist: 0.6 },
   lint: { name: 'Lint Blob', hp: 26, speed: 34, dmg: 6, xp: 1, r: 8, kbResist: 0.3 },
   hoodie: { name: 'Hoodie Brute', hp: 900, speed: 40, dmg: 14, xp: 60, r: 13, kbResist: 0.9 },
-  boss: { name: 'The Laundry Mountain', hp: 16000, speed: 24, dmg: 30, xp: 0, r: 28, kbResist: 1 },
+  boss: { name: 'The Laundry Mountain', hp: 16000, speed: 24, dmg: 30, xp: 0, r: 40, kbResist: 1 },
 };
 
 export type StatKind = 'add' | 'pct' | 'less';

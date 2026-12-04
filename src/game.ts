@@ -1842,8 +1842,8 @@ export class Game {
         break;
       default:
         s = this.lib.boss[Math.floor(e.t * 3) % 2];
-        yo = -10;
-        if (e.hp < e.maxHp * 0.5) sxk = syk = 1 + Math.sin(e.t * 10) * 0.02;
+        yo = -16;
+        sxk = syk = 1.6 * (e.hp < e.maxHp * 0.5 ? 1 + Math.sin(e.t * 10) * 0.02 : 1);
     }
     const flip = e.face < 0;
     const img = e.flash > 0 ? (flip ? s.flipFlash : s.flash) : flip ? s.flip : s.img;
