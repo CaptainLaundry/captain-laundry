@@ -71,7 +71,7 @@ export function drawHud(g: CanvasRenderingContext2D, ox: number, oy: number, w: 
   }
 
   // counters
-  const cx = ox + 86;
+  const cx = ox + 94;
   g.drawImage(coin!, cx, oy + 6);
   drawText(g, 'x' + String(s.quarters).padStart(3, '0'), cx + 12, oy + 7, '#ffffff');
   g.drawImage(key!, cx + 1, oy + 17, 6, 11);

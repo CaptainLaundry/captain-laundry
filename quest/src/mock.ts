@@ -123,7 +123,8 @@ function logo(text: string, size: number, scale: number, top: string, bottom: st
   return c;
 }
 
-function title(t = 0.3): HTMLCanvasElement {
+/** Title art; the game draws its own live menu over the `menu = false` version. */
+export function title(t = 0.3, menu = true, bare = false): HTMLCanvasElement {
   const c = canvas(W, H);
   const g = ctx(c);
   const sky = g.createLinearGradient(0, 0, 0, H);
@@ -208,6 +209,7 @@ function title(t = 0.3): HTMLCanvasElement {
   const line = clothesline(12);
   g.drawImage(line, 12, 236);
   g.drawImage(clothesline(4), 276, 240);
+  if (bare) return c;
 
   const L1 = logo('CAPTAIN', 16, 2, '#fff6c2', '#f9d23a');
   const L2 = logo('LAUNDRY', 16, 2, '#fff6c2', '#f9d23a');
@@ -254,13 +256,14 @@ function title(t = 0.3): HTMLCanvasElement {
   stand(g, scaled(m.bruteL[0], 2), 318, 296);
   g.drawImage(scaled(m.moth[0], 2), 286, 150);
 
-  // menu
-  const menuY = 160;
-  frame(g, 16, menuY - 6, 104, 48, 'rgba(10,15,40,0.85)');
-  drawText(g, 'NEW GAME', 36, menuY + 6, '#ffffff');
-  drawText(g, 'CONTINUE', 36, menuY + 22, '#9aa3c8');
-  if (Math.floor(t * 2) % 2 === 0) drawText(g, '>', 24, menuY + 6, '#ffe066');
-  drawText(g, 'PRESS START', 68, menuY + 50, Math.floor(t * 2) % 2 ? '#ffffff' : '#ffe066', 8, 'center');
+  if (menu) {
+    const menuY = 160;
+    frame(g, 16, menuY - 6, 104, 48, 'rgba(10,15,40,0.85)');
+    drawText(g, 'NEW GAME', 36, menuY + 6, '#ffffff');
+    drawText(g, 'CONTINUE', 36, menuY + 22, '#9aa3c8');
+    if (Math.floor(t * 2) % 2 === 0) drawText(g, '>', 24, menuY + 6, '#ffe066');
+    drawText(g, 'PRESS START', 68, menuY + 50, Math.floor(t * 2) % 2 ? '#ffffff' : '#ffe066', 8, 'center');
+  }
   drawText(g, 'CURBSIDE LAUNDRIES PRESENTS', W / 2, H - 11, '#cfe0ff', 8, 'center');
   return c;
 }
