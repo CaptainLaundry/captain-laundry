@@ -35,6 +35,7 @@ function boot() {
   let rect = { x: 0, y: 0, w: 1, h: 1 };
   function layout() {
     touchRoot.style.display = touchOn ? 'block' : 'none';
+    if (touchOn) input.touchUsed = true;
     const vw = window.innerWidth,
       vh = window.innerHeight;
     let a = { x: 0, y: 0, w: vw, h: vh };

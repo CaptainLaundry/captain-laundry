@@ -404,7 +404,9 @@ export class Game {
 
   updTitle() {
     const opts = 3;
+    const prev = this.titleIdx;
     this.titleIdx = this.menuNav(this.titleIdx, opts);
+    if (this.titleIdx === 1 && !this.hasSave) this.titleIdx = prev === 0 ? 2 : 0;
     const tapped = this.tapRow(16, 152, 132, 16, opts);
     if (tapped >= 0) this.titleIdx = tapped;
     if (this.input.confirm() || tapped >= 0) {
