@@ -6,8 +6,12 @@
 html,
 body {
   margin: 0;
+  width: 100%;
+  max-width: 100vw;
   height: 100%;
   overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   background: #0b0f22;
   overscroll-behavior: none;
   touch-action: none;
@@ -28,10 +32,13 @@ body {
 #touch {
   position: fixed;
   inset: 0;
+  overflow: hidden;
   pointer-events: none;
+  touch-action: none;
 }
 
 .pad {
+  touch-action: none;
   position: absolute;
   width: 150px;
   height: 150px;
@@ -96,6 +103,7 @@ body {
 }
 
 .btns {
+  touch-action: none;
   position: absolute;
   right: calc(env(safe-area-inset-right) + 16px);
   bottom: calc(env(safe-area-inset-bottom) + 22px);

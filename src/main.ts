@@ -6,6 +6,7 @@ import { Input } from './input';
 import { sound } from './audio';
 import { buildSprites } from './sprites';
 import { UI } from './ui';
+import { layoutSize, lockZoom } from './viewport';
 
 const cv = document.getElementById('game') as HTMLCanvasElement;
 const lib = buildSprites();
@@ -85,9 +86,9 @@ ui = new UI(lib, game, {
 // ------------------------------------------------------------------ layout
 const probe = document.getElementById('safe-probe')!;
 function resize() {
-  const vv = window.visualViewport;
-  const w = Math.round(vv ? vv.width : window.innerWidth);
-  const hh = Math.round(vv ? vv.height : window.innerHeight);
+  const { w: lw, h: lh } = layoutSize();
+  const w = Math.round(lw);
+  const hh = Math.round(lh);
   cv.style.width = w + 'px';
   cv.style.height = hh + 'px';
   const cs = getComputedStyle(probe);
@@ -99,10 +100,8 @@ function resize() {
   };
   game.resize(w, hh, Math.min(window.devicePixelRatio || 1, 2));
 }
-window.addEventListener('resize', resize);
-window.visualViewport?.addEventListener('resize', resize);
-window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 resize();
+lockZoom(resize);
 
 // ------------------------------------------------------------------ input glue
 const unlock = () => {

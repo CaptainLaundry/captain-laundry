@@ -5,6 +5,7 @@ import { sound } from './audio';
 import { Game, H, W } from './game';
 import { Input } from './input';
 import { renderMock } from './mock';
+import { layoutSize, lockZoom } from '../../src/viewport';
 
 const cv = document.getElementById('game') as HTMLCanvasElement;
 const touchRoot = document.getElementById('touch') as HTMLElement;
@@ -36,8 +37,7 @@ function boot() {
   function layout() {
     touchRoot.style.display = touchOn ? 'block' : 'none';
     if (touchOn) input.touchUsed = true;
-    const vw = window.innerWidth,
-      vh = window.innerHeight;
+    const { w: vw, h: vh } = layoutSize();
     let a = { x: 0, y: 0, w: vw, h: vh };
     if (touchOn) {
       if (vw > vh) {
@@ -62,8 +62,7 @@ function boot() {
     rect = { x: left, y: top, w: cw, h: ch };
   }
   layout();
-  window.addEventListener('resize', layout);
-  window.addEventListener('orientationchange', () => setTimeout(layout, 120));
+  lockZoom(layout);
 
   cv.addEventListener('pointerdown', (e) => {
     e.preventDefault();
