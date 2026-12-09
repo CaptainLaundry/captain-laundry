@@ -887,6 +887,8 @@ export class Dragon extends Boss {
     if (overlap(box, this.headBox())) {
       if (kind === 'frisbee' || kind === 'hook' || kind === 'spray') {
         this.stun = 1.6;
+        this.mouth = 0;
+        this.fireT = Math.max(this.fireT, 2.4);
         g.sfx('tink');
         return true;
       }
