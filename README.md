@@ -8,6 +8,9 @@ Collect soap bubbles to level up, evolve your weapons, and survive until the Lau
 
 ![Gameplay](screenshots/d-evolved-play.png)
 
+There is also a second game, **Captain Laundry Quest: The Spin Cycle Saga**, a top-down action-adventure in the classic 8- and 16-bit adventure style.
+Play it at https://captainlaundry.github.io/captain-laundry/quest/ or with the **QUEST MODE** button on the survivor title screen.
+
 ## Controls
 
 | | Desktop | Phone / tablet |
@@ -38,6 +41,27 @@ Get a weapon to max level and own its partner passive. Then open a Laundry Baske
 | Clothespin Boomerang | Clothesline | Clothesline Cyclone |
 | Static Shock | Wool Socks | Thunder Dryer |
 | Bubble Burst | Fresh Scent | Foam Fortress |
+
+## Quest mode
+
+Explore 9 overworld screens around the laundromat village of Sudsville, clear 2 dungeons and beat the Lint Trap Dragon and the Spin Cycle King.
+
+![Quest mode](screenshots/quest-sudsville.png)
+
+| | Keyboard | Gamepad | Phone / tablet |
+|---|---|---|---|
+| Move | Arrow keys or WASD | D-pad / left stick | On-screen d-pad |
+| A: blade, talk, read, open | Z, J or Space | A | A button |
+| B: use the selected item | X or K | B / X | B button |
+| Items and pause menu | Enter, Esc, P or I | Start | MENU button |
+| Mute | M | | Sound option in the menu |
+
+- **Items:** Plunger Blade, Wash Wand (fires a beam at full health), Frisbee Dryer Sheet, Detergent Pod Bombs, Spray Bottle, Retractable Clothesline, Ironing Board Shield, Fabric Softener (auto-revive)
+- **Enemies:** Lint Lobber, Hamper Brute, Moth, Washer Mimic, Sock Skeleton, Static Wizard
+- **Dungeons:** Lint Lair (Lint Trap Dragon) and Spin Cycle Keep (Spin Cycle King), each with keys, locked doors, a puzzle and a dungeon item
+- Quarters buy gear at the Quarter Shop, hidden caves hold a heart container and the Wash Wand, and progress saves to the browser automatically.
+
+The quest lives in `quest/` (`quest/index.html` and `quest/src/`). All of its art and audio are original and generated in code.
 
 ## Development
 

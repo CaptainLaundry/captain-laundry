@@ -159,8 +159,14 @@ export class UI {
     });
     const evo = h('button', 'btn', 'EVOLUTIONS');
     evo.addEventListener('click', () => this.showEvolutions(() => this.showTitle()));
+    const quest = h('button', 'btn', 'QUEST MODE');
+    quest.title = 'Captain Laundry: Lint Storm, a top-down adventure';
+    quest.addEventListener('click', () => {
+      sound.play('select');
+      location.href = './quest/';
+    });
     const row = h('div', 'row');
-    row.append(evo, this.muteButton());
+    row.append(evo, quest, this.muteButton());
     const how = h(
       'p',
       'how',
