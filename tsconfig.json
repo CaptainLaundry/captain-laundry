@@ -1,5 +1,4 @@
 {
-  "files": ["suds-run/src/main.ts"],
   "compilerOptions": {
     "target": "ES2020",
     "module": "ESNext",
@@ -12,5 +11,5 @@
     "isolatedModules": true,
     "types": ["vite/client"]
   },
-  "include": ["src", "quest/src", "tower/src"]
+  "include": ["src", "quest/src", "tower/src", "suds-run/src"]
 }
