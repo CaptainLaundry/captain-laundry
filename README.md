@@ -17,6 +17,9 @@ Play it at https://captainlaundry.github.io/captain-laundry/tower/ or with the *
 The fourth game, **Captain Laundry: Suds Run**, is a side-scrolling platformer.
 Play it at https://captainlaundry.github.io/captain-laundry/suds-run/ or with the **SUDS RUN** button on the survivor title screen.
 
+The fifth game, **Captain Laundry: Spin Cycle**, is a retro first-person blaster.
+Play it at https://captainlaundry.github.io/captain-laundry/spin-cycle/ or with the **SPIN CYCLE** button on the survivor title screen.
+
 ## Controls
 
 | | Desktop | Phone / tablet |
@@ -120,6 +123,36 @@ Each level ends at a clothesline: grab the pole and hang up the last sock. The h
 The game lives in `suds-run/` (`suds-run/index.html` and `suds-run/src/`). It reuses the quest's shaded painter and hero sprite, and its art, levels and audio are original and generated in code.
 Add `?level=1-1` through `?level=2-4` to start at a level and `?touch` to force the on-screen controls.
 With `?debug`, `N` skips to the goal or boss, `G` toggles god mode, `B` cycles power-ups, `T` gives a Static Charge, `L` adds a life, `O` loses one, `U` unlocks every level and `[` / `]` jump 10 tiles. `?auto` turns on a simple autoplayer.
+
+## Spin Cycle
+
+The Lint Legion has taken over the Suds City mega-laundromat. Fight through the front counter, boiler room, folding floor and lint trap depths, then unplug the Spin Cycle Overlord in the heart of the plant.
+Enemies don't get hurt, they poof into lint and suds.
+
+![Spin Cycle](screenshots/spin-cycle-folding-floor.png)
+
+| | Keyboard and mouse | Gamepad | Phone / tablet |
+|---|---|---|---|
+| Move | WASD (arrow keys move and turn) | Left stick | Left-side thumbstick |
+| Turn | Mouse (click the view to capture it) or Left / Right | Right stick | Drag on the right side |
+| Fire | Click, Ctrl or F, or Space when nothing usable is in reach | RT / RB / X | FIRE button (drag it to aim) |
+| Open doors, flip the exit switch | E, Enter, right click or Space. You can also walk into plain doors | A | USE button, or walk into doors |
+| Weapons | 1-5, Q or mouse wheel | Y / LB | WPN button |
+| Automap | Tab | Back | MAP button |
+| Pause | Esc or P (the game also pauses when the tab is hidden) | Start | PAUSE button |
+| Walk slowly / mute | Shift / M | | SOUND button |
+
+- **Levels:** Front Counter, Boiler Room, Folding Floor, Lint Trap Depths and the boss level, The Spin Chamber. The first four levels each hide a secret, and every level has a par time.
+- **Enemies:** sock zombies, detergent imps (throw goo), dryer-sheet ghosts (float and fade), hamper brutes (charge and throw sock balls) and the Spin Cycle Overlord, who fires bubble fans, spins out soap rings and summons help
+- **Weapons:** Bubble Pistol (refills slowly when low), Softener Sprayer (close-range spray that hits everything in front of you), Steam Iron Blaster (rapid fire), Pod Launcher (splash damage) and the Industrial Agitator (charge it up to fire a steam vortex)
+- **Pickups:** towels for health, starch for armor, soap, softener, steam and pods for ammo, and red, blue and yellow laundry tags that open the matching doors. Fizz barrels explode when you shoot them.
+- **Difficulty:** Delicate Cycle, Normal Wash and Heavy Duty. The end-of-level screen shows kills, items, secrets and time against par.
+- The status bar shows Captain Laundry's face, which reacts to damage and pickups. Unlocked levels, best times, the high score and settings (mouse sensitivity, detail level) save to the browser.
+
+The game lives in `spin-cycle/` (`spin-cycle/index.html` and `spin-cycle/src/`). It is a software raycaster with textured floors and ceilings, sliding doors, light pools and billboard sprites, and it lowers its render resolution on slow devices.
+It reuses the quest's shaded painter and hero sprite, and its art, levels, music and sound effects are original and generated in code.
+Add `?level=1`–`5` (and optionally `&diff=1`–`3`) to start at a level and `?touch` to force the on-screen controls.
+With `?debug`, `N` finishes the level, `G` toggles god mode, `K` gives every tag, `I` gives every weapon, full ammo, health and armor, and `B` jumps to the boss. `?auto` turns on a simple autoplayer.
 
 ## Development
 
