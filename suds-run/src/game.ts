@@ -17,7 +17,7 @@ const RUN_ACC = 360;
 const DEC = 300;
 const SKID = 640;
 const AIR_ACC = 280;
-const JUMP_V = 300;
+const JUMP_V = 320;
 const G_HOLD = 760;
 const G = 1600;
 const MAX_FALL = 380;
@@ -167,6 +167,9 @@ export class Game {
   touch = false;
   bot = false;
   god = false;
+  botHop = 0;
+  botStuck = 0;
+  botBack = 0;
 
   score = 0;
   hi = Number(store.get(HI_KEY)) || 0;
@@ -618,7 +621,7 @@ export class Game {
       }
       if (this.time <= 0) return this.kill();
     }
-    if (this.bot) this.botThink();
+    if (this.bot) this.botThink(dt);
     this.updateMovers(dt);
     this.updateHero(dt);
     if (this.mode !== 'play') return;
@@ -1704,10 +1707,15 @@ export class Game {
   }
 
   // ------------------------------------------------------------------ autoplay (debug)
-  botThink() {
+  botThink(dt: number) {
     const h = this.hero;
     const b = this.input.bot;
     b.clear();
+    if (this.botBack > 0) {
+      this.botBack -= dt;
+      b.add('left');
+      return;
+    }
     b.add('right');
     b.add('run');
     if (this.goldSock && this.goldSock.x + 9 < h.x) {
@@ -1718,6 +1726,11 @@ export class Game {
     const tx = Math.floor((h.x + h.w + 4) / T);
     const footTy = Math.floor((h.y + h.h - 1) / T);
     const wall = this.solidAt(tx, footTy) || this.solidAt(tx, footTy - 1);
+    this.botStuck = wall && h.ground && Math.abs(h.vx) < 20 ? this.botStuck + dt : 0;
+    if (this.botStuck > 0.5) {
+      this.botStuck = 0;
+      this.botBack = 0.3;
+    }
     let gap = false;
     for (let i = 0; i <= 2; i++) {
       const gx = Math.floor((h.x + h.w + 2 + i * 8) / T);
@@ -1741,8 +1754,12 @@ export class Game {
     for (const e of this.enemies) if (e.active && e.state !== 'dead' && e.state !== 'hidden' && e.x > h.x && e.x - h.x < 46 && Math.abs(e.y - h.y) < 40) enemyAhead = true;
     if (this.boss && Math.abs(this.boss.x + this.boss.w / 2 - h.x) < 70) enemyAhead = true;
     const want = (wall || gap || enemyAhead) && b.has('right');
-    if (want && h.ground) b.add('jump');
-    else if (!h.ground && h.vy < 0) b.add('jump');
+    if (want && h.ground) {
+      b.add('jump');
+      let top = footTy;
+      while (top > 0 && this.solidAt(tx, top)) top--;
+      this.botHop = wall && !gap && !enemyAhead ? (top + 1) * T : 0;
+    } else if (!h.ground && h.vy < 0 && (!this.botHop || h.y + h.h > this.botHop - 6)) b.add('jump');
   }
 
   // ------------------------------------------------------------------ menus
