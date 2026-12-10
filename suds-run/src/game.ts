@@ -576,7 +576,7 @@ export class Game {
           h.w = 10;
         }
         break;
-      case 'KeyK':
+      case 'KeyO':
         this.kill();
         break;
       case 'KeyT':
