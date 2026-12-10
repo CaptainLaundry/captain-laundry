@@ -2,8 +2,8 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
 // Relative base so the build works at https://<owner>.github.io/captain-laundry/ and locally.
-// Three pages: the survivor game at the root, the adventure game at /quest/ and the climbing
-// platformer at /tower/.
+// Four pages: the survivor game at the root, the adventure game at /quest/, the climbing
+// platformer at /tower/ and the side-scroller at /suds-run/.
 export default defineConfig({
   base: './',
   build: {
@@ -14,6 +14,7 @@ export default defineConfig({
         main: resolve(__dirname, 'index.html'),
         quest: resolve(__dirname, 'quest/index.html'),
         tower: resolve(__dirname, 'tower/index.html'),
+        run: resolve(__dirname, 'suds-run/index.html'),
       },
     },
   },

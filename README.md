@@ -14,6 +14,9 @@ Play it at https://captainlaundry.github.io/captain-laundry/quest/ or with the *
 The third game, **Captain Laundry: Tower of Suds**, is a single-screen climbing platformer.
 Play it at https://captainlaundry.github.io/captain-laundry/tower/ or with the **TOWER MODE** button on the survivor title screen.
 
+The fourth game, **Captain Laundry: Suds Run**, is a side-scrolling platformer.
+Play it at https://captainlaundry.github.io/captain-laundry/suds-run/ or with the **SUDS RUN** button on the survivor title screen.
+
 ## Controls
 
 | | Desktop | Phone / tablet |
@@ -89,6 +92,34 @@ Climb girders and ladders, jump over everything it throws, and reach Pip before 
 
 The tower lives in `tower/` (`tower/index.html` and `tower/src/`). It reuses the quest's shaded painter and hero sprite, and its art and audio are original and generated in code.
 Add `?stage=1`–`4` (and optionally `&round=2`) to jump to a stage. With `?debug`, `N` clears the stage, `G` toggles god mode, `U` gives a plunger, `C` stops the boss and `K` loses a life.
+
+## Suds Run
+
+Rogue laundry has escaped the machines of Suds City. Run and jump across two worlds of four levels each, then beat the Lint Golem and Baron Von Wrinkle to win back the golden socks.
+Each level ends at a clothesline: grab the pole and hang up the last sock. The higher you grab it, the more points you score.
+
+![Suds Run](screenshots/suds-run-laundromat.png)
+
+| | Keyboard | Gamepad | Phone / tablet |
+|---|---|---|---|
+| Move | Arrow keys or WASD | D-pad / left stick | On-screen d-pad |
+| Jump (hold to jump higher) | Space, Z or K | A / Y | A button |
+| Run, and fire bubbles with the Blaster | Shift, X or J | B / X / triggers | B button |
+| Drop down a laundry chute | Down or S | D-pad down | D-pad down |
+| Start / confirm | Enter or jump | Start / A | Tap the menu, or A |
+| Pause | Esc or P | Start | PAUSE button |
+| Mute | M | | SOUND button |
+
+- **Worlds:** Suds City (Laundromat Floor, Lint Basement, Sudsy Rooftops, Dryer Fortress) and Spin Cycle Heights (Clothesline Park, Dryer Duct, Midnight Rooftops, Wrinkle Works)
+- **Enemies:** walking socks, snapping clothespins (some hide in laundry chutes), hopping lint bunnies, hampers you can stomp and kick, swooping dryer sheets, plus the Lint Golem and Baron Von Wrinkle bosses
+- **Wash blocks and towel blocks:** bump them for quarters (100 quarters = extra life), power-ups, lucky socks and multi-coin towels. Big Captain Laundry can break towel blocks.
+- **Power-ups:** Fresh Pack (grow big), Detergent Blaster (shoot soap bubbles), Static Charge (9 seconds of invincibility) and the Lucky Sock (extra life)
+- Some laundry chutes lead to bonus rooms. Checkpoint flags, steam vents, moving lifts and boiling suds pits complete the levels.
+- Lives, score, quarters and a timer are shown at the top. Unlocked levels and the high score save to the browser, and the world map lets you replay any unlocked level.
+
+The game lives in `suds-run/` (`suds-run/index.html` and `suds-run/src/`). It reuses the quest's shaded painter and hero sprite, and its art, levels and audio are original and generated in code.
+Add `?level=1-1` through `?level=2-4` to start at a level and `?touch` to force the on-screen controls.
+With `?debug`, `N` skips to the goal or boss, `G` toggles god mode, `B` cycles power-ups, `T` gives a Static Charge, `L` adds a life, `O` loses one, `U` unlocks every level and `[` / `]` jump 10 tiles. `?auto` turns on a simple autoplayer.
 
 ## Development
 

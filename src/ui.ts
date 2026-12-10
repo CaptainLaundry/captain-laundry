@@ -171,8 +171,14 @@ export class UI {
       sound.play('select');
       location.href = './tower/';
     });
+    const run = h('button', 'btn', 'SUDS RUN');
+    run.title = 'Captain Laundry: Suds Run, a side-scrolling platformer';
+    run.addEventListener('click', () => {
+      sound.play('select');
+      location.href = './suds-run/';
+    });
     const row = h('div', 'row');
-    row.append(evo, quest, tower, this.muteButton());
+    row.append(evo, quest, tower, run, this.muteButton());
     const how = h(
       'p',
       'how',
