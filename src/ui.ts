@@ -165,8 +165,14 @@ export class UI {
       sound.play('select');
       location.href = './quest/';
     });
+    const tower = h('button', 'btn', 'TOWER MODE');
+    tower.title = 'Captain Laundry: Tower of Suds, a climbing platformer';
+    tower.addEventListener('click', () => {
+      sound.play('select');
+      location.href = './tower/';
+    });
     const row = h('div', 'row');
-    row.append(evo, quest, this.muteButton());
+    row.append(evo, quest, tower, this.muteButton());
     const how = h(
       'p',
       'how',
