@@ -2,7 +2,8 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
 // Relative base so the build works at https://<owner>.github.io/captain-laundry/ and locally.
-// Two pages: the survivor game at the root and the adventure game at /quest/.
+// Three pages: the survivor game at the root, the adventure game at /quest/ and the climbing
+// platformer at /tower/.
 export default defineConfig({
   base: './',
   build: {
@@ -12,6 +13,7 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, 'index.html'),
         quest: resolve(__dirname, 'quest/index.html'),
+        tower: resolve(__dirname, 'tower/index.html'),
       },
     },
   },

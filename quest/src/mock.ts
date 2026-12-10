@@ -86,7 +86,7 @@ const hudBase = (o: Partial<HudState>): HudState => ({
 // ---------------------------------------------------------------------------
 // Title
 // ---------------------------------------------------------------------------
-function logo(text: string, size: number, scale: number, top: string, bottom: string): HTMLCanvasElement {
+export function logo(text: string, size: number, scale: number, top: string, bottom: string): HTMLCanvasElement {
   const raw = textImg(text, '#ffffff', size, null);
   const w = raw.width * scale,
     h = raw.height * scale;
