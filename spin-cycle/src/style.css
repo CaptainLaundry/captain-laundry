@@ -151,6 +151,22 @@ body {
   cursor: pointer;
   opacity: 0.85;
 }
+.rot {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52%;
+  padding: 0 24px;
+  text-align: center;
+  font-size: 8px;
+  line-height: 1.8;
+  color: #5d6b9a;
+  pointer-events: none;
+}
+body.portrait .rot {
+  display: block;
+}
 /* Portrait: the view sits on top, so the turn zone and buttons live in the lower area. */
 body.portrait .zone {
   top: 45%;

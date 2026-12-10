@@ -28,6 +28,10 @@ function boot() {
 
   let touchOn = q.has('touch') || matchMedia('(pointer: coarse)').matches;
   input.buildTouch(touchRoot);
+  const rot = document.createElement('div');
+  rot.className = 'rot';
+  rot.textContent = 'TURN YOUR PHONE SIDEWAYS FOR A BIGGER VIEW';
+  touchRoot.append(rot);
   input.setMuteLabel(touchRoot, sound.muted);
   game.onMuteChange = () => input.setMuteLabel(touchRoot, sound.muted);
   const unlock = () => sound.unlock();

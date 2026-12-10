@@ -42,8 +42,8 @@ const ET: Record<EKind, EType> = {
 
 const DIFFS = [
   { name: 'DELICATE CYCLE', note: 'GENTLE: HALF DAMAGE, DOUBLE AMMO', dmg: 0.5, ammo: 2, spd: 0.9, cd: 1.3, boss: 1800, pts: 0.5 },
-  { name: 'NORMAL WASH', note: 'THE WAY IT WAS MEANT TO SPIN', dmg: 1, ammo: 1, spd: 1, cd: 1, boss: 2600, pts: 1 },
-  { name: 'HEAVY DUTY', note: 'TOUGH STAINS: FAST, MEAN MONSTERS', dmg: 1.5, ammo: 1, spd: 1.2, cd: 0.75, boss: 3400, pts: 1.5 },
+  { name: 'NORMAL WASH', note: 'THE WAY IT WAS MEANT TO SPIN', dmg: 0.85, ammo: 1, spd: 1, cd: 1, boss: 2600, pts: 1 },
+  { name: 'HEAVY DUTY', note: 'TOUGH STAINS: FAST, MEAN MONSTERS', dmg: 1.3, ammo: 1, spd: 1.2, cd: 0.75, boss: 3400, pts: 1.5 },
 ];
 
 interface WDef {
@@ -108,6 +108,7 @@ interface Enemy {
   pattern: string;
   volley: number;
   summoned: boolean;
+  home?: [number, number];
 }
 
 interface Item {
@@ -115,6 +116,8 @@ interface Item {
   x: number;
   y: number;
   taken: boolean;
+  /** Dropped during play; not part of the level's item count. */
+  drop?: boolean;
 }
 
 interface Decor {
@@ -809,6 +812,13 @@ export class Game {
       const r = Math.random();
       this.idleExpr = r < 0.5 ? 'idle' : r < 0.75 ? 'left' : 'right';
     }
+    const seal = this.boss && this.boss.state !== 'dying' ? this.world.doors.find((d) => d.kind === 'D') : undefined;
+    if (seal && this.p.y < seal.y - 1.5) {
+      seal.kind = 'L';
+      if (seal.open > 0) seal.dir = -1;
+      this.say('THE DOOR SLAMS SHUT!');
+      sound.play('locked');
+    }
     if (this.boss && this.boss.state === 'dying') {
       this.bossDeadT += dt;
       if (this.bossDeadT > 4.2) this.exitLevel();
@@ -937,6 +947,11 @@ export class Game {
         sound.play('locked');
         return;
       }
+    }
+    if (d.kind === 'L') {
+      this.say('SEALED UNTIL THE OVERLORD IS UNPLUGGED.');
+      sound.play('locked');
+      return;
     }
     if (d.kind === 'H' && d.open === 0 && d.dir === 0) {
       this.say('A HIDDEN PASSAGE!');
@@ -1213,6 +1228,9 @@ export class Game {
       return;
     }
     this.enemies = this.enemies.filter((x) => x !== e);
+    if (e.summoned && Math.random() < 0.6 && this.world.walkable(Math.floor(e.x), Math.floor(e.y))) {
+      this.items.push({ ch: 'cvpe'[Math.floor(Math.random() * 4)], x: e.x, y: e.y, taken: false, drop: true });
+    }
     sound.play('eDie', this.vol(e.x, e.y));
     this.addFx(e.x, e.y, (e.t.float ?? 0) + 0.05, e.kind === 'ghost' ? this.art.lintPoof : this.art.poof, 0.5, e.t.hgt * 1.1, false);
     this.decor.push({ ch: 'lint', x: e.x, y: e.y, r: 0, solid: false, hp: 0, spr: this.art.lint, hgt: 0.2, z: 0 });
@@ -1248,7 +1266,7 @@ export class Game {
       if (it.taken || Math.abs(it.x - p.x) > 0.6 || Math.abs(it.y - p.y) > 0.6) continue;
       if (this.take(it.ch)) {
         it.taken = true;
-        this.got++;
+        if (!it.drop) this.got++;
         this.score += 10;
         this.pickT = 0.18;
       }
@@ -1619,7 +1637,12 @@ export class Game {
           my = step[1] - e.y;
         const ml = Math.hypot(mx, my) || 1;
         const s = e.t.speed * (phase2 ? 1.35 : 1) * D.spd * dt;
-        this.moveBody(e, (mx / ml) * s, (my / ml) * s, e.t.r);
+        const nx = e.x + (mx / ml) * s,
+          ny = e.y + (my / ml) * s;
+        // Stay in the middle of the arena so the Overlord never plugs the entrance.
+        e.home ??= [e.x, e.y];
+        const far = Math.hypot(nx - e.home[0], ny - e.home[1]);
+        if (far < 6.5 || far < Math.hypot(e.x - e.home[0], e.y - e.home[1])) this.moveBody(e, nx - e.x, ny - e.y, e.t.r);
       }
     }
   }
@@ -1750,10 +1773,12 @@ export class Game {
     const prev = new Int32Array(w.w * w.h).fill(-2);
     prev[start] = -1;
     const q = [start];
+    const low = p.ammo.soft + p.ammo.steam / 3 + p.ammo.pods < 20;
     const isTarget = (i: number) => {
       const x = i % w.w,
         y = Math.floor(i / w.w);
-      if (this.items.some((it) => !it.taken && Math.floor(it.x) === x && Math.floor(it.y) === y && 'RBY2345'.includes(it.ch))) return true;
+      const want = low ? 'RBY2345cCeEpnvV' : 'RBY2345';
+      if (this.items.some((it) => !it.taken && Math.floor(it.x) === x && Math.floor(it.y) === y && want.includes(it.ch))) return true;
       if (this.boss && this.boss.state !== 'dying') return Math.hypot(this.boss.x - x - 0.5, this.boss.y - y - 0.5) < 4;
       return false;
     };
@@ -1788,7 +1813,7 @@ export class Game {
         if (w.block[j]) continue;
         const d = w.door(nx, ny);
         if (d && 'rby'.includes(d.kind) && !p.keys[d.kind.toUpperCase()]) continue;
-        if (d && d.kind === 'H') continue;
+        if (d && (d.kind === 'H' || d.kind === 'L')) continue;
         prev[j] = i;
         q.push(j);
       }
@@ -2044,7 +2069,7 @@ export class Game {
     g.lineTo(px + Math.cos(p.a - 2.4) * 4, py + Math.sin(p.a - 2.4) * 4);
     g.closePath();
     g.fill();
-    drawText(g, LEVELS[this.level].name, 4, 4, '#ffe066');
+    drawText(g, LEVELS[this.level].name, this.W / 2, 4, '#ffe066', 8, 'center');
     const ks = `K ${this.kills}/${this.totalKills}  I ${this.got}/${this.totalItems}  S ${this.secrets}/${this.totalSecrets}  ${fmtTime(this.time)}`;
     drawText(g, ks, 4, VH - 11, '#c9d3ef');
   }
@@ -2153,7 +2178,7 @@ export class Game {
       W = this.W;
     g.drawImage(this.logoSmall, Math.round(W / 2 - this.logoSmall.width / 2), 10);
     g.drawImage(this.logoBig, Math.round(W / 2 - this.logoBig.width / 2), 26);
-    if (W >= 400) {
+    if (W >= 400 && this.menu?.title !== 'HOW') {
       const hero = this.hero.idle.down[Math.floor(this.t * 2) % 2];
       g.drawImage(hero, 22, 92, 64, 64);
       const dd = this.art.zombie.w0.img;
@@ -2216,7 +2241,7 @@ export class Game {
           ['FIRE', 'CLICK, SPACE OR CTRL'],
           ['USE / DOORS', 'E OR SPACE'],
           ['WEAPONS', '1-5, Q OR WHEEL'],
-          ['MAP  PAUSE  MUTE', 'TAB  ESC  M'],
+          ['MAP/PAUSE/MUTE', 'TAB / ESC / M'],
           ['GAMEPAD', 'STICKS RT A Y/LB'],
         ];
     let y = 78;

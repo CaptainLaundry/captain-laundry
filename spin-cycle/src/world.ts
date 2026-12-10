@@ -7,7 +7,7 @@ export const DOOR = 2;
 export interface Door {
   x: number;
   y: number;
-  /** D, r, b, y or H. */
+  /** D, r, b, y, H, or L for the boss room door once it seals. */
   kind: string;
   /** Texture key. */
   tex: string;
