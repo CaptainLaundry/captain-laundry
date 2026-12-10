@@ -11,6 +11,9 @@ Collect soap bubbles to level up, evolve your weapons, and survive until the Lau
 There is also a second game, **Captain Laundry Quest: The Spin Cycle Saga**, a top-down action-adventure in the classic 8- and 16-bit adventure style.
 Play it at https://captainlaundry.github.io/captain-laundry/quest/ or with the **QUEST MODE** button on the survivor title screen.
 
+The third game, **Captain Laundry: Tower of Suds**, is a single-screen climbing platformer.
+Play it at https://captainlaundry.github.io/captain-laundry/tower/ or with the **TOWER MODE** button on the survivor title screen.
+
 ## Controls
 
 | | Desktop | Phone / tablet |
@@ -62,6 +65,30 @@ Explore 9 overworld screens around the laundromat village of Sudsville, clear 2 
 - Quarters buy gear at the Quarter Shop, hidden caves hold a heart container and the Wash Wand, and progress saves to the browser automatically.
 
 The quest lives in `quest/` (`quest/index.html` and `quest/src/`). All of its art and audio are original and generated in code.
+
+## Tower of Suds
+
+The Agitator, a furious giant washing machine, has carried Pip the laundromat kitten to the top of the tower.
+Climb girders and ladders, jump over everything it throws, and reach Pip before the bonus timer runs out.
+
+![Tower of Suds](screenshots/tower-rinse-ramps.png)
+
+| | Keyboard | Gamepad | Phone / tablet |
+|---|---|---|---|
+| Move and climb | Arrow keys or WASD | D-pad / left stick | On-screen d-pad |
+| Jump | Space, Z, X, J or K | A / B / X / Y | JUMP button |
+| Start / confirm | Enter or any jump key | Any face button | Tap the menu, or JUMP |
+| Pause | Esc or P | Start | PAUSE button |
+| Mute | M | | SOUND button |
+
+- **Stages:** Rinse Ramps (sloped girders), Folding Floor (conveyor belts, one reverses), Bubble Lifts (rising and sinking rafts over a suds pit), Shutdown Switches (step on all four switches to unplug the Agitator)
+- **Hazards:** rolling detergent bottles that sometimes take ladders, hopping laundry baskets, bouncing sock balls, and static sparks that crawl out of the dryer, hamper and floor grates and chase you
+- **Plunger:** grab one to smash hazards for 8 seconds (you can't climb while holding it)
+- **Scoring:** jumping over hazards scores 100, then 200 and 500 for combos. Smashes, bonus items (lost socks, quarters, pods) and the remaining bonus timer score too. You get an extra life at 10,000 points and then every 20,000.
+- Each round loops the four stages faster. The high score saves to the browser.
+
+The tower lives in `tower/` (`tower/index.html` and `tower/src/`). It reuses the quest's shaded painter and hero sprite, and its art and audio are original and generated in code.
+Add `?stage=1`–`4` (and optionally `&round=2`) to jump to a stage. With `?debug`, `N` clears the stage, `G` toggles god mode, `U` gives a plunger, `C` stops the boss and `K` loses a life.
 
 ## Development
 
