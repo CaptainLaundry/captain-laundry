@@ -304,7 +304,7 @@ export class Game {
     this.hero = h;
     const sx = this.cpReached && L.checkpoint !== null ? L.checkpoint + 1 : L.start.tx;
     h.x = sx * T + 3;
-    h.y = this.floorBelow(sx, 0) * T - h.h;
+    h.y = this.groundTop(sx) * T - h.h;
     this.enemies = L.enemies.map((s) => this.makeEnemy(s.kind, s.tx * T, s.floor * T));
     for (const c of L.chutes) if (c.pin) this.enemies.push({ ...this.makeEnemy('chutePin', c.tx * T + 8, c.ty * T), chute: c });
     this.items = [];
@@ -345,6 +345,13 @@ export class Game {
       e.t = 1;
     }
     return e;
+  }
+
+  /** Top row of the solid column rising from the bottom of the level at `tx`. */
+  groundTop(tx: number) {
+    let y = ROWS;
+    while (y > 0 && SOLID.has(this.grid[y - 1]?.[tx] ?? '.')) y--;
+    return y === ROWS ? this.floorBelow(tx, 0) : y;
   }
 
   floorBelow(tx: number, ty: number) {
@@ -1961,7 +1968,7 @@ export class Game {
     if (L.goal !== null) this.drawGoalBack();
     if (L.checkpoint !== null) {
       const cx = L.checkpoint * T;
-      const base = this.floorBelow(L.checkpoint, 2) * T;
+      const base = this.groundTop(L.checkpoint) * T;
       g.drawImage(this.A.checkpoint[this.cpReached ? 1 : 0], cx - 2, base - 40);
     }
     for (const e of this.enemies) if (e.kind === 'chutePin' && e.state !== 'dead') this.drawChutePin(e);
@@ -2239,7 +2246,7 @@ export class Game {
     const g = this.g;
     const w = 100;
     const x = Math.round(this.W / 2 - w / 2),
-      y = 30;
+      y = 44;
     this.text(b.kind === 'golem' ? 'THE LINT GOLEM' : 'BARON VON WRINKLE', this.W / 2, y - 10, '#ffd0c4', 'center');
     g.fillStyle = INK;
     g.fillRect(x - 2, y - 2, w + 4, 8);
