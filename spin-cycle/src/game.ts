@@ -533,6 +533,7 @@ export class Game {
         { label: () => 'SURVIVOR', act: () => this.onLeave('../') },
         { label: () => 'QUEST', act: () => this.onLeave('../quest/') },
         { label: () => 'TOWER OF SUDS', act: () => this.onLeave('../tower/') },
+        { label: () => 'SUDS RUN', act: () => this.onLeave('../suds-run/') },
         { label: () => 'BACK', act: () => this.mainMenu() },
       ],
     };

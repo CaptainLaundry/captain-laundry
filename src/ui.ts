@@ -177,8 +177,14 @@ export class UI {
       sound.play('select');
       location.href = './suds-run/';
     });
+    const spin = h('button', 'btn', 'SPIN CYCLE');
+    spin.title = 'Captain Laundry: Spin Cycle, a retro first-person blaster';
+    spin.addEventListener('click', () => {
+      sound.play('select');
+      location.href = './spin-cycle/';
+    });
     const row = h('div', 'row');
-    row.append(evo, quest, tower, run, this.muteButton());
+    row.append(evo, quest, tower, run, spin, this.muteButton());
     const how = h(
       'p',
       'how',
