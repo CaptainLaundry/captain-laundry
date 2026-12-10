@@ -1,4 +1,5 @@
 {
+  "files": ["suds-run/src/main.ts"],
   "compilerOptions": {
     "target": "ES2020",
     "module": "ESNext",

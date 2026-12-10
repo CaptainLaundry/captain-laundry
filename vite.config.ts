@@ -11,6 +11,7 @@ export default defineConfig({
     assetsInlineLimit: 0,
     rollupOptions: {
       input: {
+        run: resolve(__dirname, 'suds-run/index.html'),
         main: resolve(__dirname, 'index.html'),
         quest: resolve(__dirname, 'quest/index.html'),
         tower: resolve(__dirname, 'tower/index.html'),
