@@ -1,0 +1,237 @@
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  max-width: 100vw;
+  height: 100%;
+  overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: #070a1a;
+  overscroll-behavior: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  font-family: 'Press Start 2P', ui-monospace, monospace;
+  color: #fff;
+}
+
+#game {
+  position: fixed;
+  display: block;
+  image-rendering: pixelated;
+  touch-action: none;
+  cursor: pointer;
+}
+
+#touch {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  touch-action: none;
+  display: none;
+}
+#touch.on {
+  display: block;
+}
+
+button {
+  font-family: inherit;
+  color: #fff;
+  cursor: pointer;
+  padding: 0;
+}
+
+.sys {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 8px);
+  pointer-events: auto;
+  display: flex;
+  gap: 8px;
+}
+.sys.l {
+  left: calc(env(safe-area-inset-left) + 8px);
+}
+.sys.r {
+  right: calc(env(safe-area-inset-right) + 8px);
+}
+.pill {
+  min-width: 72px;
+  min-height: 48px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 3px solid #0b0f22;
+  background: linear-gradient(#3b4a78, #222c4f);
+  font-size: 9px;
+  color: #e6ebff;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.15), 0 3px 0 #0b0f22;
+  opacity: 0.92;
+}
+
+.tray {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(env(safe-area-inset-bottom) + 8px);
+  display: flex;
+  gap: 6px;
+  pointer-events: auto;
+}
+.slot {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  border: 3px solid #0b0f22;
+  background: linear-gradient(#1c3488, #132463);
+  box-shadow: inset 0 0 0 2px #3d66d1, inset 0 4px 0 rgba(255, 255, 255, 0.15), 0 3px 0 #0b0f22;
+  display: grid;
+  place-items: center;
+}
+.slot img {
+  width: 40px;
+  height: 46px;
+  image-rendering: pixelated;
+  margin-top: -10px;
+}
+.slot .cost {
+  position: absolute;
+  bottom: 3px;
+  left: 0;
+  right: 0;
+  font-size: 9px;
+  color: #ffe066;
+  text-shadow: 1px 1px 0 #0b0f22;
+}
+.slot .lock {
+  display: none;
+  position: absolute;
+  inset: 0;
+  place-items: center;
+}
+.slot .lock img {
+  width: 24px;
+  height: 28px;
+  margin: 0;
+}
+.slot.locked > img {
+  opacity: 0.3;
+}
+.slot.locked .lock {
+  display: grid;
+}
+.slot.poor .cost {
+  color: #ef4b4f;
+}
+.slot.sel {
+  box-shadow: inset 0 0 0 3px #ffe066, inset 0 4px 0 rgba(255, 255, 255, 0.15), 0 3px 0 #0b0f22;
+  background: linear-gradient(#2848ad, #1c3488);
+}
+
+.next {
+  position: absolute;
+  left: calc(env(safe-area-inset-left) + 10px);
+  bottom: calc(env(safe-area-inset-bottom) + var(--tray, 76px) + 6px);
+  width: 96px;
+  min-height: 56px;
+  border-radius: 14px;
+  border: 3px solid #0b0f22;
+  background: linear-gradient(#3b4a78, #222c4f);
+  font-size: 10px;
+  line-height: 1.6;
+  text-shadow: 2px 2px 0 #0b0f22;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.2), 0 4px 0 #0b0f22;
+  pointer-events: auto;
+}
+.next.go {
+  background: linear-gradient(#3ea39b, #1b5f60);
+  animation: pulse 1s steps(2) infinite;
+}
+@keyframes pulse {
+  50% {
+    filter: brightness(1.3);
+  }
+}
+
+.abs {
+  position: absolute;
+  right: calc(env(safe-area-inset-right) + 10px);
+  bottom: calc(env(safe-area-inset-bottom) + var(--tray, 76px) + 6px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: auto;
+}
+.ab {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 3px solid #0b0f22;
+  background: radial-gradient(circle at 40% 30%, #3ea39b, #1b5f60);
+  box-shadow: inset 0 5px 0 rgba(255, 255, 255, 0.25), inset 0 -7px 0 rgba(0, 0, 0, 0.35), 0 4px 0 #0b0f22;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.ab img {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+.ab.pod {
+  background: radial-gradient(circle at 40% 30%, #e9b512, #a87508);
+}
+.ab::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(rgba(7, 10, 26, 0.72) calc(var(--cd, 0) * 360deg), transparent 0);
+}
+.ab.aim {
+  box-shadow: 0 0 0 4px #ffe066, 0 4px 0 #0b0f22;
+}
+
+.rot {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--below, 60%) + 10px);
+  padding: 0 24px;
+  text-align: center;
+  font-size: 8px;
+  line-height: 1.8;
+  color: #5d6b9a;
+  pointer-events: none;
+}
+
+/* Portrait: the board sits on top; NEXT WAVE and the abilities share a row above the tray. */
+body.portrait .rot {
+  display: block;
+}
+body.portrait .abs {
+  flex-direction: row;
+}
+body.portrait .slot {
+  width: min(64px, calc((100vw - 48px) / 5));
+}
+
+.pill:active,
+.slot:active,
+.next:active,
+.ab:active {
+  filter: brightness(1.35);
+  transform: translateY(2px);
+}
+.tray .slot:active {
+  transform: translateY(2px);
+}
