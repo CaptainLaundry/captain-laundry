@@ -420,7 +420,7 @@ export class Race {
     // steering
     const spF = Math.min(1, Math.abs(k.speed) / 5000);
     let target = steer * k.handling * spF * (k.speed < 0 ? -1 : 1);
-    if (k.drift) target = (k.drift * 0.6 + steer * 0.68) * k.handling * 1.06;
+    if (k.drift) target = (k.drift * 0.6 + steer * 0.68) * k.handling * 1.06 * clamp(k.speed / (k.top * 0.8), 0.35, 1);
     if (!grounded) target *= 0.45;
     k.vx += (target - k.vx) * Math.min(1, dt * (k.drift ? 6 : 11));
     k.x += k.vx * dt;

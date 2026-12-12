@@ -42,6 +42,11 @@ const PART_COL: Record<string, string[]> = {
   smoke: ['#dfe8f4', '#c4ccd8'],
 };
 const RAINBOW = ['#ff3fb4', '#ffa431', '#ffe066', '#7dff8a', '#2ef2ff', '#8e4fd2'];
+const SPARK_COLS = [
+  ['#ffffff', '#dfe8ff', '#b9c6e8'],
+  ['#5cf4ff', '#3d8bff', '#ffffff', '#a8f4f8'],
+  ['#ffa431', '#ffe066', '#ff6b2c', '#ffffff'],
+];
 
 export class Renderer {
   bgX = 0;
@@ -134,14 +139,14 @@ export class Renderer {
     }
 
     // ---- bucket moving things by segment
-    const buckets = new Map<number, (() => void)[]>();
+    const buckets = new Map<number, { pct: number; f: () => void }[]>();
     const put = (prog: number, f: (n: number, pct: number) => void) => {
       const z = mod(prog, L);
       const n = mod(Math.floor(z / SEG) - baseI, N);
       if (n >= DRAW) return;
       const pct = (z % SEG) / SEG;
       const a = buckets.get(n) ?? [];
-      a.push(() => f(n, pct));
+      a.push({ pct, f: () => f(n, pct) });
       buckets.set(n, a);
     };
     for (const k of race.karts) put(k.prog, (n, pct) => this.kart(g, race, k, n, pct, camX, t));
@@ -168,7 +173,10 @@ export class Renderer {
           this.thing(g, this.art.box[Math.floor(t * 8 + bi) % 4], n, 0.5, b.x, 110 + Math.sin(t * 4 + bi) * 18, 1.25);
         }
       const bk = buckets.get(n);
-      if (bk) for (const f of bk) f();
+      if (bk) {
+        bk.sort((a, b) => b.pct - a.pct);
+        for (const e of bk) e.f();
+      }
     }
     // horizon haze
     const grd = g.createLinearGradient(0, HZ - 14, 0, HZ + 26);
@@ -177,6 +185,7 @@ export class Renderer {
     grd.addColorStop(1, th.fog + '00');
     g.fillStyle = grd;
     g.fillRect(-60, HZ - 14, W + 120, 40);
+    if (focus.boostT > 0.15 && race.mode !== 'attract') this.speedLines(g, t);
     g.restore();
   }
 
@@ -409,21 +418,100 @@ export class Renderer {
     if (k.starT > 0) src = this.tinted(img, RAINBOW[Math.floor(t * 14) % RAINBOW.length], 0.45);
     else if ((k.shockT > 0 || k.hitT > 0) && Math.floor(t * 20) % 2 === 0) src = this.white(img);
     g.drawImage(src, dx, dy, Math.round(dw), Math.round(dh));
+    if (k.boostT > 0 && k.spinT <= 0) this.flames(g, k, p.X, p.Y, scale, t);
+    if (k.drift && k.charge > 0.12) this.sparks(g, k, p.X, p.Y, scale);
     if (k.shieldT > 0) {
       const cx = p.X,
         cy = p.Y - 20 * scale;
       const rr = 24 * scale;
-      g.strokeStyle = k.shieldT < 2 && Math.floor(t * 10) % 2 ? 'rgba(255,255,255,0.3)' : 'rgba(196,232,255,0.65)';
-      g.lineWidth = Math.max(1, scale);
+      g.fillStyle = 'rgba(196,232,255,0.16)';
+      g.strokeStyle = k.shieldT < 2 && Math.floor(t * 10) % 2 ? 'rgba(255,255,255,0.35)' : 'rgba(214,241,255,0.9)';
+      g.lineWidth = Math.max(1, Math.round(scale * 1.5));
       g.beginPath();
       g.ellipse(cx, cy, rr, rr * 0.85, 0, 0, Math.PI * 2);
+      g.fill();
       g.stroke();
+      g.fillStyle = 'rgba(255,255,255,0.7)';
+      g.fillRect(Math.round(cx - rr * 0.55), Math.round(cy - rr * 0.6), Math.max(1, Math.round(3 * scale)), Math.max(1, Math.round(2 * scale)));
       for (let i = 0; i < 3; i++) {
         const a = t * 4 + (i * Math.PI * 2) / 3;
         g.fillStyle = i % 2 ? '#ffc4db' : '#eaf4ff';
         const bs = Math.max(2, Math.round(4 * scale));
         g.fillRect(Math.round(cx + Math.cos(a) * rr - bs / 2), Math.round(cy + Math.sin(a) * rr * 0.4 - bs / 2), bs, bs);
       }
+    }
+  }
+
+  /** Mini-turbo sparks at both rear wheels: white while charging, then blue, then orange. */
+  private sparks(g: CanvasRenderingContext2D, k: Kart, x: number, y: number, s: number) {
+    const lvl = k.charge >= 2.1 ? 2 : k.charge >= 0.95 ? 1 : 0;
+    const cols = SPARK_COLS[lvl];
+    for (const side of [-1, 1]) {
+      const wx = x + side * 12 * s,
+        wy = y - 2 * s;
+      if (lvl) {
+        g.globalAlpha = 0.35;
+        g.fillStyle = cols[0];
+        g.beginPath();
+        g.arc(wx, wy, (5 + lvl * 2) * s, 0, Math.PI * 2);
+        g.fill();
+        g.globalAlpha = 1;
+      }
+      const n = 4 + lvl * 3;
+      for (let i = 0; i < n; i++) {
+        const a = Math.PI * (0.15 + Math.random() * 0.7);
+        const r = (2 + Math.random() * (6 + lvl * 4)) * s;
+        const px = wx + Math.cos(a) * r * -side * 0.9 - side * 2 * s,
+          py = wy - Math.sin(a) * r * 0.8;
+        const sz = Math.max(1, Math.round((Math.random() < 0.3 ? 2 : 1) * s));
+        g.fillStyle = cols[i % cols.length];
+        g.fillRect(Math.round(px), Math.round(py), sz, sz);
+      }
+      const c = Math.max(2, Math.round(3 * s));
+      g.fillStyle = '#ffffff';
+      g.fillRect(Math.round(wx - c / 2), Math.round(wy - c / 2), c, c);
+    }
+  }
+
+  /** Exhaust flames during any boost, coloured by what caused it. */
+  private flames(g: CanvasRenderingContext2D, k: Kart, x: number, y: number, s: number, t: number) {
+    const cols = k.boostKind === 3 ? [RAINBOW[Math.floor(t * 20) % RAINBOW.length], '#ffffff'] : k.boostKind === 2 ? ['#ff6b2c', '#ffa431', '#fff6c2'] : ['#3d8bff', '#5cf4ff', '#ffffff'];
+    const f = 0.75 + Math.random() * 0.5;
+    for (const side of [-1, 1]) {
+      const fx = x + side * 6 * s,
+        fy = y - 9 * s;
+      const len = 12 * s * f,
+        wd = 5 * s;
+      cols.forEach((c, i) => {
+        const k2 = 1 - i * 0.32;
+        g.fillStyle = c;
+        g.beginPath();
+        g.moveTo(fx - wd * k2, fy);
+        g.lineTo(fx, fy - wd * k2 * 0.8);
+        g.lineTo(fx + wd * k2, fy);
+        g.lineTo(fx + side * 2 * s, fy + len * k2);
+        g.closePath();
+        g.fill();
+      });
+    }
+  }
+
+  /** Streaks rushing past the screen edges while the followed kart is boosting. */
+  private speedLines(g: CanvasRenderingContext2D, t: number) {
+    g.strokeStyle = 'rgba(255,255,255,0.55)';
+    g.lineWidth = 1;
+    const cx = W / 2,
+      cy = HZ + 20;
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2 + Math.floor(t * 30) * 0.37;
+      const r0 = 150 + Math.random() * 60,
+        r1 = r0 + 40 + Math.random() * 60;
+      const ca = Math.cos(a),
+        sa = Math.sin(a) * 0.62;
+      g.beginPath();
+      g.moveTo(cx + ca * r0, cy + sa * r0);
+      g.lineTo(cx + ca * r1, cy + sa * r1);
+      g.stroke();
     }
   }
 

@@ -13,6 +13,10 @@ const cv = document.getElementById('game') as HTMLCanvasElement;
 const touchRoot = document.getElementById('touch') as HTMLElement;
 const q = new URLSearchParams(location.search);
 const out = cv.getContext('2d')!;
+const rot = document.createElement('div');
+rot.className = 'rot';
+rot.textContent = 'TIP: TURN YOUR PHONE SIDEWAYS FOR THE BIGGEST VIEW';
+document.body.appendChild(rot);
 
 let rect = { x: 0, y: 0, w: 1, h: 1 };
 let touchOn = q.has('touch') || matchMedia('(pointer: coarse)').matches;
@@ -24,7 +28,8 @@ function fit(controls: boolean) {
   document.body.classList.toggle('portrait', portrait);
   document.body.classList.toggle('touch', touchOn);
   let a = { x: 0, y: 0, w: vw, h: vh };
-  if (portrait) a = { x: 0, y: 64, w: vw, h: Math.max(140, vh - 64 - 230) };
+  if (portrait) a = { x: 0, y: 64, w: vw, h: Math.max(140, vh - 64 - 190) };
+  document.body.classList.toggle('menu-portrait', touchOn && !controls && vh > vw);
   const dpr = window.devicePixelRatio || 1;
   const exact = Math.min(a.w / W, a.h / H) * dpr;
   const snapped = Math.floor(exact);
@@ -32,7 +37,7 @@ function fit(controls: boolean) {
   const cw = (W * dev) / dpr,
     ch = (H * dev) / dpr;
   const left = Math.round(a.x + (a.w - cw) / 2),
-    top = Math.round(portrait ? a.y : a.y + (a.h - ch) / 2);
+    top = Math.round(a.y + (a.h - ch) / 2);
   cv.style.width = cw + 'px';
   cv.style.height = ch + 'px';
   cv.style.left = left + 'px';
@@ -40,7 +45,7 @@ function fit(controls: boolean) {
   cv.width = Math.round(W * dev);
   cv.height = Math.round(H * dev);
   rect = { x: left, y: top, w: cw, h: ch };
-  touchRoot.style.setProperty('--below', Math.round(top + ch) + 'px');
+  document.documentElement.style.setProperty('--below', Math.round(top + ch) + 'px');
   return cw / W;
 }
 

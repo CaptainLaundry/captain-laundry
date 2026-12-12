@@ -49,12 +49,11 @@ button {
   padding: 0;
 }
 
-/* Landscape: PAUSE and SOUND sit between the two thumb clusters. */
+/* Landscape: PAUSE and SOUND sit above the steering pad, clear of the kart and the HUD. */
 .sys {
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(env(safe-area-inset-bottom) + 10px);
+  left: calc(env(safe-area-inset-left) + 16px);
+  bottom: calc(env(safe-area-inset-bottom) + 112px);
   pointer-events: auto;
   display: flex;
   gap: 8px;
@@ -187,17 +186,29 @@ body.portrait .sys {
   bottom: auto;
   left: auto;
   right: calc(env(safe-area-inset-right) + 8px);
-  transform: none;
 }
 body.portrait .steer {
-  bottom: calc(env(safe-area-inset-bottom) + 28px);
+  bottom: calc(env(safe-area-inset-bottom) + 24px);
 }
 body.portrait .acts {
-  bottom: calc(env(safe-area-inset-bottom) + 28px);
+  bottom: calc(env(safe-area-inset-bottom) + 24px);
 }
 body.portrait .tb.arrow {
-  width: min(84px, calc((100vw - 260px) / 2 + 60px));
-  height: 92px;
+  width: min(88px, calc((100vw - 64px) / 4));
+  height: 120px;
+}
+body.portrait .tb.drift {
+  width: min(100px, calc((100vw - 64px) / 4));
+  height: min(100px, calc((100vw - 64px) / 4));
+}
+body.portrait .tb.item {
+  width: min(78px, calc((100vw - 64px) / 4.6));
+  height: min(78px, calc((100vw - 64px) / 4.6));
+}
+body.portrait .tb.brake,
+body.portrait .tb.gas {
+  width: min(78px, calc((100vw - 64px) / 4.6));
+  height: 56px;
 }
 body.portrait .tb {
   opacity: 1;
@@ -218,5 +229,22 @@ body.portrait .pill {
   pointer-events: none;
 }
 body.portrait .hint {
+  display: block;
+}
+
+.rot {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(var(--below, 60%) + 16px);
+  padding: 0 24px;
+  text-align: center;
+  font-size: 8px;
+  line-height: 1.8;
+  color: #5d6b9a;
+  pointer-events: none;
+}
+body.menu-portrait .rot {
   display: block;
 }
