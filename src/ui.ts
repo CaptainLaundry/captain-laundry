@@ -183,8 +183,14 @@ export class UI {
       sound.play('select');
       location.href = './spin-cycle/';
     });
+    const wash = h('button', 'btn', 'WASH DEFENSE');
+    wash.title = 'Captain Laundry: Wash Defense, a tower defense game';
+    wash.addEventListener('click', () => {
+      sound.play('select');
+      location.href = './wash-defense/';
+    });
     const row = h('div', 'row');
-    row.append(evo, quest, tower, run, spin, this.muteButton());
+    row.append(evo, quest, tower, run, spin, wash, this.muteButton());
     const how = h(
       'p',
       'how',
