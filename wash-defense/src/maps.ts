@@ -32,7 +32,6 @@ export interface MapDef {
   id: number;
   name: string;
   short: string;
-  blurb: string;
   theme: Theme;
   boss: BossKind;
   startSuds: number;
@@ -53,7 +52,7 @@ export interface MapDef {
   pole?: Pt;
   fountain?: Pt;
   decor: Decor[];
-  twist: string[];
+  card: string[];
 }
 
 export const MAPS: MapDef[] = [
@@ -61,7 +60,6 @@ export const MAPS: MapDef[] = [
     id: 0,
     name: 'LAUNDROMAT FLOOR',
     short: 'FLOOR',
-    blurb: 'An S-shaped aisle with three hairpins.',
     theme: 'floor',
     boss: 'wine',
     startSuds: 260,
@@ -133,13 +131,12 @@ export const MAPS: MapDef[] = [
       { kind: 'plant', x: 19, y: 10 },
       { kind: 'plant', x: 0, y: 10 },
     ],
-    twist: ['3 hairpins, 8 pads', 'Fold a table for 40 Suds', 'Washers spill Lint Blobs on waves 5/10/15'],
+    card: ['3 hairpins', 'Fold tables for 40 Suds', 'Washers spill Lint'],
   },
   {
     id: 1,
     name: 'COMMERCIAL WAREHOUSE',
     short: 'WAREHOUSE',
-    blurb: 'A conveyor junction splits the line.',
     theme: 'warehouse',
     boss: 'grease',
     startSuds: 300,
@@ -207,13 +204,12 @@ export const MAPS: MapDef[] = [
       { kind: 'pallet', x: 16, y: 0 },
       { kind: 'pallet', x: 2, y: 10 },
     ],
-    twist: ['Upper lane +30% speed, lower -20%', 'Flip the junction switch between waves', 'Girder pads give +1 range'],
+    card: ['Fast upper lane', 'Flip the junction', 'Girders: +1 range'],
   },
   {
     id: 2,
     name: 'OUTDOOR DRYING YARD',
     short: 'YARD',
-    blurb: 'A wide loop around the clothesline pole.',
     theme: 'yard',
     boss: 'mud',
     startSuds: 320,
@@ -270,16 +266,15 @@ export const MAPS: MapDef[] = [
       { kind: 'flowers', x: 7, y: 0 },
       { kind: 'puddle', x: 0, y: 4 },
     ],
-    twist: ['Sheets fly straight over the loop', 'Weather swaps every 5 waves', 'No building inside the clothesline ring'],
+    card: ['Sheets fly straight', 'Weather swaps', 'No pads in the ring'],
   },
   {
     id: 3,
     name: 'MALL CORRIDOR',
     short: 'MALL',
-    blurb: 'A long hall with a fountain shortcut.',
     theme: 'mall',
     boss: 'queen',
-    startSuds: 340,
+    startSuds: 400,
     routes: {
       short: {
         pts: [
@@ -337,7 +332,7 @@ export const MAPS: MapDef[] = [
       { kind: 'kiosk', x: 15, y: 4 },
       { kind: 'planter', x: 10, y: 10 },
     ],
-    twist: ['Block the fountain shortcut for 100 Suds', 'Fountain pad adds a free Softener puddle', 'Flash Sale waves: 2x Suds, +50% shoppers'],
+    card: ['Block the shortcut', 'Fountain pad: free puddle', 'Flash Sales: 2x Suds'],
   },
 ];
 

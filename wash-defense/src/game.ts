@@ -694,22 +694,24 @@ export class Game {
     }
     const order: TowerType[] = ['soap', 'soft', 'steam', 'soap', 'zap', 'bleach', 'steam', 'soap', 'zap', 'soft'];
     for (const p of w.pads) if (p.kind === 'table' && w.suds > 300) w.foldTable(p);
-    if (MAPS[this.mapIdx].block && !w.blocked && w.suds > 400) w.blockShortcut();
+    if (MAPS[this.mapIdx].block && !w.blocked && w.towers.length >= 3 && w.suds >= 100) w.blockShortcut();
     const empty = w.pads.filter((p) => !p.tower && p.kind !== 'table' && p.splat <= 0);
     const nTow = w.towers.length;
-    if (empty.length && (nTow < 4 || w.suds > 260)) {
-      const type = order.filter((t) => this.towerOpen(t))[nTow % order.filter((t) => this.towerOpen(t)).length];
+    const t1 = w.towers.filter((x) => x.v.tier === 1).length;
+    // Build wide first, then take T2s, then T3s once the board is full or every tower is T2+.
+    if (empty.length && (nTow < 5 || t1 === 0)) {
+      const open = order.filter((t) => this.towerOpen(t));
+      const type = open[nTow % open.length];
       const pad = empty.sort((a, b) => this.padValue(b) - this.padValue(a))[0];
-      if (w.suds >= V[TINFO[type].t1].cost) {
-        w.build(pad, type);
-        return;
-      }
-    }
-    for (const tw of [...w.towers].sort((a, b) => a.v.tier - b.v.tier)) {
-      const opts = w.upgradeOptions(tw).filter((o) => o.ok);
-      if (opts.length) {
-        w.upgrade(tw, opts[tw.id % opts.length].k);
-        return;
+      if (w.suds >= V[TINFO[type].t1].cost) w.build(pad, type);
+    } else {
+      for (const tw of [...w.towers].sort((a, b) => a.v.tier - b.v.tier)) {
+        if (tw.v.tier >= 2 && empty.length && t1 > 0) break;
+        const opts = w.upgradeOptions(tw).filter((o) => o.ok);
+        if (opts.length) {
+          w.upgrade(tw, opts[tw.id % opts.length].k);
+          break;
+        }
       }
     }
     const lead = [...w.enemies].sort((a, b) => b.d / b.route.len - a.d / a.route.len)[0];
@@ -936,22 +938,23 @@ export class Game {
       const tx = b.x + 132;
       this.text(`${i + 1}`, tx, b.y + 8, '#ffe066');
       this.text(m.short, tx + 12, b.y + 8, b.off ? '#5d6b9a' : '#ffffff');
-      const lines = m.twist;
-      lines.forEach((l, k) => {
-        const words = l.split(' ');
-        let line = '',
-          yy = b.y + 22 + k * 22;
+      let yy = b.y + 22;
+      for (const l of m.card) {
+        let line = '';
         const out: string[] = [];
-        for (const wd of words) {
-          if ((line + ' ' + wd).trim().length > 11) {
+        for (const wd of l.split(' ')) {
+          if ((line + ' ' + wd).trim().length > 12) {
             out.push(line.trim());
             line = wd;
           } else line += ' ' + wd;
         }
         out.push(line.trim());
-        out.slice(0, 2).forEach((s, j) => drawText(g, s, tx, yy + j * 9, b.off ? '#4b5a88' : '#9fc2ff', 8));
-        yy += 0;
-      });
+        for (const s of out) {
+          drawText(g, s, tx, yy, b.off ? '#4b5a88' : '#9fc2ff', 8);
+          yy += 9;
+        }
+        yy += 4;
+      }
       const status = this.pickEndless ? (this.save.best[i] ? `BEST W${this.save.best[i]}` : 'NO RUN YET') : this.save.cleared[i] ? 'CLEAN!' : b.off ? 'LOCKED' : 'NEW';
       this.text(status, b.x + 6 + th.width / 2, b.y + b.h - 14, this.save.cleared[i] && !this.pickEndless ? '#7dff8a' : '#ffe066', 'center');
     });

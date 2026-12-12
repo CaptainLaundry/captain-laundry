@@ -83,7 +83,9 @@ export interface Enemy {
   bleachSrc: Tower | null;
   fluffy: number;
   stun: number;
+  stunImm: number;
   root: number;
+  push: number;
   silence: number;
   shield: number;
   shieldT: number;
@@ -297,7 +299,7 @@ export class World {
     const key = routeKey ?? (def.flying ? this.map.fly : this.groundRoute());
     const route = this.routes[key];
     const heavy = this.mutators.includes('heavy');
-    let hp = def.hp * s.hp * (s.elite ? 3.5 : 1) * (heavy ? 1.2 : 1);
+    let hp = def.hp * s.hp * (s.elite ? 3 : 1) * (heavy ? 1.2 : 1);
     if (s.type === 'blob' && s.elite) hp *= 2;
     const scale = s.elite ? 1.35 : s.mini ? 0.6 : 1;
     const e: Enemy = {
@@ -334,7 +336,9 @@ export class World {
       bleachSrc: null,
       fluffy: 0,
       stun: 0,
+      stunImm: 0,
       root: 0,
+      push: 1.5,
       silence: 0,
       shield: 0,
       shieldT: 0,
@@ -778,6 +782,8 @@ export class World {
       e.anim += dt;
       e.flash = Math.max(0, e.flash - dt);
       e.hop = Math.max(0, e.hop - dt);
+      e.push = Math.min(1.5, e.push + 0.2 * dt);
+      e.stunImm = Math.max(0, e.stunImm - dt);
       // statuses
       if (this.weather === 'rain' && !(e.type === 'grease' && !e.mini)) e.wet = Math.max(e.wet, 0.5);
       if (e.wet > 0) {
@@ -903,13 +909,19 @@ export class World {
     if (e.boss || this.mutators.includes('press')) return;
     if (this.slowed(e)) k *= 2;
     if (e.elite || e.mini) k *= 0.5;
+    // Tower knockback draws on a slowly refilling budget so steady pushing can't pin an enemy forever.
+    k = Math.min(k, e.push);
+    e.push -= k;
     e.d = Math.max(0, e.d - k);
   }
 
   private stun(e: Enemy, s: number) {
     if (this.mutators.includes('press')) s *= 0.5;
     if (e.boss) s *= 0.3;
+    // A short immunity after each stun keeps chained zaps from locking an enemy in place.
+    if (e.stunImm > 0) return;
     e.stun = Math.max(e.stun, s);
+    e.stunImm = s + 1;
   }
 
   private setupCloud(tw: Tower) {
@@ -1000,10 +1012,13 @@ export class World {
       case 'soap3a':
         this.jet(tw, tgt, range);
         break;
-      case 'soap3b':
-        this.lob(tw, tgt.x, tgt.y, 'foam', 0.6, '#d6f1ff');
+      case 'soap3b': {
+        const lead = tgt.stun > 0 || tgt.root > 0 ? 0 : tgt.speed * (1 - tgt.slow) * 0.6;
+        const p = tgt.route.at(Math.min(tgt.route.len, tgt.d + lead));
+        this.lob(tw, p.x, p.y, 'foam', 0.6, '#d6f1ff');
         this.ev.sfx('foam');
         break;
+      }
       case 'steam1':
       case 'steam2':
         this.cone(tw, tgt, range, list);

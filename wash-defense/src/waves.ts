@@ -55,7 +55,7 @@ const SCRIPT: [number, number, number, number, number][] = [
   [1, 10, 2, 1, 2],
 ];
 
-const MAP_HP = [1, 1.2, 1.42, 1.65];
+const MAP_HP = [1, 1.2, 1.35, 1.45];
 const BOSS_OF: Record<BossKind, EnemyType[]> = { wine: ['wine'], grease: ['grease'], mud: ['mud'], queen: ['wine', 'grease', 'mud'] };
 
 function hpCurve(w: number) {
@@ -63,7 +63,9 @@ function hpCurve(w: number) {
 }
 
 export function hpScale(map: number, w: number, endless: boolean) {
-  return (endless ? Math.pow(1.08, w - 1) : hpCurve(w)) * MAP_HP[map];
+  if (endless) return Math.pow(1.08, w - 1) * MAP_HP[map];
+  // Later boards ease into their toughness so a fresh build has a few waves to set up.
+  return hpCurve(w) * (1 + (MAP_HP[map] - 1) * Math.min(1, w / 8));
 }
 
 export function buildWave(map: number, boss: BossKind, w: number, endless: boolean): WaveDef {
@@ -75,7 +77,7 @@ export function buildWave(map: number, boss: BossKind, w: number, endless: boole
   if (map === 1 && idx >= 5) demons += 1;
   if (map === 2) sheets = Math.ceil(sheets * 1.5) + (idx >= 4 ? 1 : 0);
   if (map === 3 && idx >= 6) golems += idx % 2;
-  const flash = map === 3 && w % 4 === 0 && (endless || w < 20);
+  const flash = map === 3 && w % 4 === 0 && w >= 8 && (endless || w < 20);
   let countMul = flash ? 1.5 : 1;
   if (endless) countMul *= 1 + Math.floor((w - 1) / 19) * 0.5 + Math.floor(w / 10) * 0.1;
   const scale = (n: number) => (n > 0 ? Math.max(1, Math.round(n * countMul)) : 0);
@@ -94,7 +96,7 @@ export function buildWave(map: number, boss: BossKind, w: number, endless: boole
     if (n > 0) t += (n - 1) * gap + 1.6;
   };
 
-  const elite = !endless ? w === 10 : w % 10 === 5;
+  const elite = !endless ? w === 10 : w % 10 === 5 && w >= 15;
   const mini = !endless && w === 15;
   const bossWave = !endless ? w === 20 : w % 10 === 0;
 
@@ -102,7 +104,7 @@ export function buildWave(map: number, boss: BossKind, w: number, endless: boole
     add('sock', scale(per), 0.22);
     const kinds = endless ? [(['wine', 'grease', 'mud'] as EnemyType[])[Math.floor(Math.random() * 3)]] : BOSS_OF[boss];
     const queen = kinds.length > 1;
-    const bossHp = endless ? Math.pow(1.08, w - 10) * MAP_HP[map] : queen ? 0.55 : 1;
+    const bossHp = endless ? 0.45 * Math.pow(1.08, w - 10) * MAP_HP[map] : queen ? 0.55 : 1;
     for (const k of kinds) add(k, 1, 0, { queen }, bossHp);
     t += 2;
     add('golem', scale(golems), 2.4);
@@ -119,6 +121,10 @@ export function buildWave(map: number, boss: BossKind, w: number, endless: boole
     const eliteKinds: EnemyType[] = map === 0 || map === 2 ? ['golem'] : ['demon'];
     if (map === 3 || (endless && w >= 25)) eliteKinds.push('golem');
     for (const k of eliteKinds) add(k, 1, 0, { elite: true });
+    if (eliteKinds.length > 1) {
+      golems = Math.max(0, golems - 1);
+      demons = Math.max(0, demons - 1);
+    }
   }
   add('golem', scale(golems), 2.6);
   add('sheet', scale(sheets), 1.0);
