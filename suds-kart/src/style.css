@@ -1,0 +1,250 @@
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  max-width: 100vw;
+  height: 100%;
+  overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: #070a1a;
+  overscroll-behavior: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  font-family: 'Press Start 2P', ui-monospace, monospace;
+  color: #fff;
+}
+
+#game {
+  position: fixed;
+  display: block;
+  image-rendering: pixelated;
+  touch-action: none;
+  cursor: pointer;
+}
+
+#touch {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  touch-action: none;
+  display: none;
+}
+#touch.on {
+  display: block;
+}
+
+button {
+  font-family: inherit;
+  color: #fff;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* Landscape: PAUSE and SOUND sit above the steering pad, clear of the kart and the HUD. */
+.sys {
+  position: absolute;
+  left: calc(env(safe-area-inset-left) + 16px);
+  bottom: calc(env(safe-area-inset-bottom) + 112px);
+  pointer-events: auto;
+  display: flex;
+  gap: 8px;
+}
+.pill {
+  min-width: 72px;
+  min-height: 48px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 3px solid #0b0f22;
+  background: linear-gradient(#3b4a78, #222c4f);
+  font-size: 9px;
+  color: #e6ebff;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.15), 0 3px 0 #0b0f22;
+  opacity: 0.85;
+}
+.pill.off {
+  color: #8b95b8;
+}
+
+.tb {
+  position: relative;
+  border: 3px solid #0b0f22;
+  background: linear-gradient(#3b4a78, #222c4f);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.18), inset 0 -5px 0 rgba(0, 0, 0, 0.3), 0 4px 0 #0b0f22;
+  font-size: 9px;
+  color: #e6ebff;
+  text-shadow: 2px 2px 0 #0b0f22;
+  display: grid;
+  place-items: center;
+  opacity: 0.88;
+  touch-action: none;
+}
+.tb.down {
+  filter: brightness(1.45);
+  transform: translateY(3px);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.18), 0 1px 0 #0b0f22;
+}
+
+.steer {
+  position: absolute;
+  left: calc(env(safe-area-inset-left) + 12px);
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  display: flex;
+  gap: 10px;
+  padding: 4px;
+  pointer-events: auto;
+  touch-action: none;
+}
+.tb.arrow {
+  width: 78px;
+  height: 78px;
+  border-radius: 20px;
+  pointer-events: none;
+}
+
+.acts {
+  position: absolute;
+  right: calc(env(safe-area-inset-right) + 12px);
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: auto;
+}
+.acts .col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.tb.drift {
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #3ea39b, #1b5f60);
+  font-size: 10px;
+}
+.tb.gas {
+  width: 86px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(#5ab14d, #235a2a);
+}
+.tb.brake {
+  width: 66px;
+  height: 48px;
+  border-radius: 14px;
+  font-size: 8px;
+  background: linear-gradient(#be2730, #6c1320);
+}
+.tb.item {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #3d66d1, #132463);
+  overflow: hidden;
+}
+.tb.item.has {
+  background: radial-gradient(circle at 40% 30%, #f9d23a, #a87508);
+}
+.tb.item.rolling {
+  animation: roll 0.16s steps(2) infinite;
+}
+.tb.item img {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+.tb.item.has .lbl {
+  display: none;
+}
+.tb.item .cnt {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  font-size: 9px;
+  color: #ffffff;
+}
+@keyframes roll {
+  50% {
+    filter: brightness(1.4);
+  }
+}
+
+/* Portrait: the race view sits on top and the controls get the space below it. */
+body.portrait .sys {
+  top: calc(env(safe-area-inset-top) + 8px);
+  bottom: auto;
+  left: auto;
+  right: calc(env(safe-area-inset-right) + 8px);
+}
+body.portrait .steer {
+  bottom: calc(env(safe-area-inset-bottom) + 24px);
+}
+body.portrait .acts {
+  bottom: calc(env(safe-area-inset-bottom) + 24px);
+}
+body.portrait .tb.arrow {
+  width: min(88px, calc((100vw - 64px) / 4));
+  height: 120px;
+}
+body.portrait .tb.drift {
+  width: min(100px, calc((100vw - 64px) / 4));
+  height: min(100px, calc((100vw - 64px) / 4));
+}
+body.portrait .tb.item {
+  width: min(78px, calc((100vw - 64px) / 4.6));
+  height: min(78px, calc((100vw - 64px) / 4.6));
+}
+body.portrait .tb.brake,
+body.portrait .tb.gas {
+  width: min(78px, calc((100vw - 64px) / 4.6));
+  height: 56px;
+}
+body.portrait .tb {
+  opacity: 1;
+}
+body.portrait .pill {
+  opacity: 1;
+}
+.hint {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--below, 60%) + 14px);
+  text-align: center;
+  font-size: 8px;
+  line-height: 1.8;
+  color: #5d6b9a;
+  pointer-events: none;
+}
+body.portrait .hint {
+  display: block;
+}
+
+.rot {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(var(--below, 60%) + 16px);
+  padding: 0 24px;
+  text-align: center;
+  font-size: 8px;
+  line-height: 1.8;
+  color: #5d6b9a;
+  pointer-events: none;
+}
+body.menu-portrait .rot {
+  display: block;
+}
