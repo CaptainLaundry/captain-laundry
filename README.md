@@ -23,6 +23,9 @@ Play it at https://captainlaundry.github.io/captain-laundry/spin-cycle/ or with 
 The sixth game, **Captain Laundry: Wash Defense**, is a tower defense game.
 Play it at https://captainlaundry.github.io/captain-laundry/wash-defense/ or with the **WASH DEFENSE** button on the survivor title screen.
 
+The seventh game, **Captain Laundry: Suds Kart**, is an arcade kart racer.
+Play it at https://captainlaundry.github.io/captain-laundry/suds-kart/ or with the **SUDS KART** button on the survivor title screen.
+
 ## Controls
 
 | | Desktop | Phone / tablet |
@@ -182,6 +185,32 @@ Rogue laundry is marching on the basket. Build soap, steam, bleach, softener and
 The game lives in `wash-defense/` (`wash-defense/index.html` and `wash-defense/src/`). It reuses the quest's shaded painter and hero sprite, and its towers, enemies, boards, music and sound effects are original and generated in code.
 Add `?map=1`–`4` (and optionally `&endless`) to jump straight into a board and `?touch` to force the on-screen controls.
 `?debug` unlocks every board, tower and Token. In a run, `K` adds 1000 Suds, `N` clears the current wave, `B` makes the next wave the boss, `G` toggles god mode, `C` adds Clean Count to the selected tower, `F` toggles 4x speed, `T` saves every Token and `L` drops to 1 life. `?auto` turns on a simple autoplayer.
+
+## Suds Kart
+
+Six laundry legends race washer karts around four tracks. Drift for mini-turbos, grab item boxes, and soak the pack with soap slicks and bleach pods on the way to the Suds Cup trophy.
+
+![Suds Kart](screenshots/suds-kart-race.png)
+
+| | Keyboard | Gamepad | Phone / tablet |
+|---|---|---|---|
+| Steer | Left / Right or A / D | Left stick or D-pad | Left and right arrow pad (slide between them) |
+| Accelerate / brake | Up or W / Down or S | A / B or LT | Auto-accelerate is on by default. BRAKE button (GAS button when auto-accelerate is off in Options) |
+| Drift (hop) | Space or Shift | RB / RT | DRIFT button |
+| Use item | E, X or Enter | X / Y / LB | ITEM button |
+| Pause / mute | Esc or P / M (the game also pauses when the tab is hidden) | Start | PAUSE / SOUND buttons |
+
+- **Racers:** Captain Laundry (Turbo Washer, all-rounder), Ironing Girl (Steam-Iron Racer, speed and drift), Sock Bandit (Basket Buggy, lightweight), Lint Golem (Industrial Dryer Rig, heavyweight), Detergent Demon (Pod Roadster, longer boosts) and Stain Queen (Splatter Throne, heavy rival). Each has its own speed, acceleration, handling, weight and boost stats, and all six are on the grid every race.
+- **Driving:** hold drift through a turn to charge sparks from white to blue to orange, then let go for a mini-turbo. Leaving the road slows you down, boost pads speed you up, and karts bump each other by weight.
+- **Items:** Soap Slick (drop behind), Detergent Pod (fires straight ahead), Homing Bleach Pod (chases the kart in front), Spin-Cycle Turbo (three boosts), Static Shock (zaps the karts around you), Softener Shield and the Fresh-Cycle Star (boost and invincibility). Racers further back roll better items.
+- **Tracks:** Laundromat Speedway, Commercial Warehouse (conveyor belts), Outdoor Drying Yard (jump ramps and puddles) and Spin-Cycle Superdome (rainbow boost strips). Each race is 3 laps.
+- **Modes:** Suds Cup (all four tracks, points 10-8-6-4-2-1, then a trophy podium), Single Race and Time Trial (solo, with three turbos). The difficulty (Gentle, Normal, Heavy Duty) sets how hard the AI pushes, and the AI rubber-bands fairly.
+- Trophies per difficulty, best laps and best race times for each track, and settings save to the browser.
+
+The game lives in `suds-kart/` (`suds-kart/index.html` and `suds-kart/src/`). It is a pseudo-3D segment road renderer with curves, hills and billboard props, drawn into a 480x270 buffer at 60fps.
+The racers are modelled in code from 3D primitives and pre-rendered into turntable sprites with the quest's shaded painter. The tracks, music and sound effects are original and generated in code too.
+Add `?track=1`–`4` (and optionally `&mode=cup` or `&mode=trial`) to start a race straight away, `?racer=captain`, `ironing-girl`, `sock-bandit`, `lint-golem`, `detergent-demon` or `stain-queen` to pick a racer, and `?touch` to force the on-screen controls.
+With `?debug`, `I` cycles items, `L` skips a lap, `F` jumps to the finish, `B` boosts, `K` spins you out and `O` toggles auto-drive. `?auto` turns on auto-drive from the start.
 
 ## Development
 
