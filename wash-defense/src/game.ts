@@ -1219,7 +1219,7 @@ export class Game {
       };
       show('up', w.junction !== 'down');
       show('down', w.junction !== 'up');
-      if (!w.inWave && Math.floor(t * 2) % 2) this.text('TAP', px(jx - 0.5), py(jy) - 12, '#ffe066', 'center');
+      if (!w.inWave && Math.floor(t * 2) % 2) this.text(this.touch ? 'TAP' : 'CLICK', px(jx - 0.5), py(jy) - 12, '#ffe066', 'center');
     }
     if (m.block) {
       const [bx, by] = m.block;
