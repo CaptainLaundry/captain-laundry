@@ -299,8 +299,7 @@ export class World {
     const key = routeKey ?? (def.flying ? this.map.fly : this.groundRoute());
     const route = this.routes[key];
     const heavy = this.mutators.includes('heavy');
-    let hp = def.hp * s.hp * (s.elite ? 3 : 1) * (heavy ? 1.2 : 1);
-    if (s.type === 'blob' && s.elite) hp *= 2;
+    const hp = def.hp * s.hp * (s.elite ? (s.type === 'blob' ? 2 : s.type === 'demon' ? 2 : 3) : 1) * (heavy ? 1.2 : 1);
     const scale = s.elite ? 1.35 : s.mini ? 0.6 : 1;
     const e: Enemy = {
       id: this.ids++,
@@ -788,7 +787,7 @@ export class World {
       if (this.weather === 'rain' && !(e.type === 'grease' && !e.mini)) e.wet = Math.max(e.wet, 0.5);
       if (e.wet > 0) {
         e.wet -= dt;
-        if (e.type === 'demon') e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.03 * dt);
+        if (e.type === 'demon' && e.bleach <= 0) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.03 * dt);
       }
       if (e.scorch > 0) {
         e.scorch -= dt;
@@ -840,10 +839,10 @@ export class World {
       if (e.castT <= 0) {
         e.castT = 8;
         if (e.silence > 0) return;
-        const amt = e.maxHp * (e.elite ? 0.35 : 0.25);
+        const amt = e.maxHp * (e.elite ? 0.2 : 0.15);
         for (const o of this.enemies) {
           if (o.dead || o.boss || Math.hypot(o.x - e.x, o.y - e.y) > 1.5) continue;
-          o.shield = Math.max(o.shield, o === e ? amt : Math.min(amt, o.maxHp * 0.5));
+          o.shield = Math.max(o.shield, o === e ? amt : Math.min(amt, o.maxHp * 0.3));
           o.shieldT = 6;
         }
         this.fx.push({ k: 'ring', x: e.x, y: e.y, r: 1.5, t: 0, dur: 0.5, col: '#d9b8ff' });

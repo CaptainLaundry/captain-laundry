@@ -65,6 +65,19 @@ interface Banner {
 
 const TYPES: TowerType[] = ['soap', 'steam', 'bleach', 'soft', 'zap'];
 
+function wrap(text: string, n: number) {
+  const out: string[] = [];
+  let line = '';
+  for (const wd of text.split(' ')) {
+    if (line && (line + ' ' + wd).length > n) {
+      out.push(line);
+      line = wd;
+    } else line = line ? line + ' ' + wd : wd;
+  }
+  if (line) out.push(line);
+  return out;
+}
+
 function loadSave(): Save {
   const base: Save = { cleared: [false, false, false, false], tokens: {}, best: [0, 0, 0, 0], wine: false };
   try {
@@ -317,6 +330,11 @@ export class Game {
     }
     if (this.mode === 'how' && (code === 'ArrowRight' || code === 'ArrowLeft')) {
       this.howPage = (this.howPage + 1) % 2;
+      return;
+    }
+    if (this.mode === 'codex' && (code === 'ArrowRight' || code === 'ArrowLeft')) {
+      this.howPage = (this.howPage + (code === 'ArrowRight' ? 1 : 4)) % 5;
+      sound.play('cursor');
       return;
     }
     if (!this.btns.length) return;
@@ -795,7 +813,8 @@ export class Game {
     if (this.toast) {
       const s = this.toast.s;
       const wpx = s.length * 8 + 16;
-      const y = this.mode === 'play' ? HUD + BOARD_H - 22 : this.H - 24;
+      const infoLow = !!this.sel && this.sel.y < ROWS / 2;
+      const y = this.mode !== 'play' ? this.H - 24 : infoLow ? HUD + 4 : HUD + BOARD_H - 22;
       g.globalAlpha = Math.min(1, this.toast.t * 3);
       frame(g, W / 2 - wpx / 2, y, wpx, 18, '#0d1330', '#3d66d1');
       this.text(s, W / 2, y + 5, '#ffffff', 'center');
@@ -940,17 +959,8 @@ export class Game {
       this.text(m.short, tx + 12, b.y + 8, b.off ? '#5d6b9a' : '#ffffff');
       let yy = b.y + 22;
       for (const l of m.card) {
-        let line = '';
-        const out: string[] = [];
-        for (const wd of l.split(' ')) {
-          if ((line + ' ' + wd).trim().length > 12) {
-            out.push(line.trim());
-            line = wd;
-          } else line += ' ' + wd;
-        }
-        out.push(line.trim());
-        for (const s of out) {
-          drawText(g, s, tx, yy, b.off ? '#4b5a88' : '#9fc2ff', 8);
+        for (const ln of wrap(l, 12)) {
+          drawText(g, ln, tx, yy, b.off ? '#4b5a88' : '#9fc2ff', 8);
           yy += 9;
         }
         yy += 4;
@@ -984,10 +994,10 @@ export class Game {
     if (this.howPage === 0) {
       this.text('HOW TO PLAY  1/2', W / 2, 6, '#ffe066', 'center');
       const rows: [HTMLCanvasElement, string, string][] = [
-        [A.pads.pad, 'Build towers on pads.', 'Tap a pad, or pick 1-5 in the tray.'],
-        [A.icons.soap2, 'Tap a tower to upgrade or sell.', 'Tier 3 needs Clean Count or a Token.'],
+        [A.pads.pad, 'Build towers on pads.', this.touch ? 'Tap a pad, or pick from the tray.' : 'Click a pad, or press 1-5.'],
+        [A.icons.soap2, this.touch ? 'Tap a tower to upgrade or sell.' : 'Click a tower to upgrade or sell.', 'Tier 3 needs Clean Count or a Token.'],
         [A.enemies.sockR.r[0], 'Stop the laundry before it', 'reaches the basket. 20 lives.'],
-        [A.ability.splash, 'Q SPIN-CYCLE SPLASH  W POD BOMB', 'Pick an ability, then aim it.'],
+        [A.ability.splash, this.touch ? 'SPIN-CYCLE SPLASH, POD BOMB' : 'Q SPIN-CYCLE SPLASH  W POD BOMB', this.touch ? 'Tap a round button, then aim.' : 'Pick an ability, then aim it.'],
         [A.tokens.foam, 'Elites and Stain Bosses drop', 'Tokens for Tier 3B evolutions.'],
       ];
       rows.forEach(([im, a, b], i) => {
@@ -998,7 +1008,9 @@ export class Game {
         this.text(b, 48, y + 15, '#9fc2ff');
       });
       const ky = 176;
-      frame(g, 8, ky, W - 16, Math.min(78, this.H - ky - 36), '#0d1330', '#3d66d1');
+      const boxH = Math.min(70, this.H - ky - this.btnH() - 22);
+      const sp = Math.min(15, (boxH - 8) / 4);
+      frame(g, 8, ky, W - 16, boxH, '#0d1330', '#3d66d1');
       const ctl = this.touch
         ? [
             ['TAP PAD / TOWER', 'Build, upgrade, sell'],
@@ -1013,20 +1025,20 @@ export class Game {
             ['Q / W   ESC/P   M', 'Abilities  Pause  Mute'],
           ];
       ctl.forEach(([a, b], i) => {
-        this.text(a, 18, ky + 8 + i * 15, '#ffe066');
-        this.text(b, W - 18, ky + 8 + i * 15, '#ffffff', 'right');
+        this.text(a, 18, Math.round(ky + 6 + i * sp), '#ffe066');
+        this.text(b, W - 18, Math.round(ky + 6 + i * sp), '#ffffff', 'right');
       });
     } else {
       this.text('COMBOS & ENEMIES  2/2', W / 2, 6, '#ffe066', 'center');
       COMBOS.forEach(([a, b], i) => {
-        this.text(a, 10, 22 + i * 18, '#ffa431');
-        this.text(b, 10, 31 + i * 18, '#c9d3ef');
+        this.text(a, 10, 21 + i * 19, '#ffa431');
+        this.text(b, 10, 30 + i * 19, '#c9d3ef');
       });
-      const ey = 134;
+      const ey = 138;
       const ens: [HTMLCanvasElement, string, string][] = [
         [A.enemies.sockR.r[0], 'SOCK SWARM', 'Fast, hops shots'],
         [A.enemies.golem.r[0], 'LINT GOLEM', 'Splits in 3'],
-        [A.enemies.demon.r[0], 'DETERGENT DEMON', 'Shields, heals Wet'],
+        [A.enemies.demon.r[0], 'DETERGENT DEMON', 'Heals if Wet. Bleach!'],
         [A.enemies.sheet.r[0], 'COLD-SNAP SHEET', 'Flies over corners'],
       ];
       ens.forEach(([im, a, b], i) => {
@@ -1038,7 +1050,7 @@ export class Game {
       });
       this.text('STAINS = Lint, Detergent and Stain Bosses', W / 2, ey + 70, '#dfdcea', 'center');
     }
-    this.text(this.touch ? 'TAP FOR NEXT PAGE' : 'CLICK OR ARROWS: NEXT PAGE', W / 2, this.H - this.btnH() - 18, '#5d86e8', 'center');
+    this.text(this.touch ? 'TAP FOR NEXT PAGE' : 'CLICK OR ARROWS: NEXT PAGE', W / 2, this.H - this.btnH() - 16, '#5d86e8', 'center');
     this.drawBtns();
   }
 
@@ -1046,30 +1058,51 @@ export class Game {
     const g = this.g;
     g.fillStyle = '#0b1230';
     g.fillRect(0, 0, W, this.H);
-    this.backButton();
     this.text('TOWER EVOLUTION', W / 2, 5, '#ffe066', 'center');
     const A = this.art;
-    const rh = Math.min(46, Math.floor((this.H - 20 - this.btnH() - 10) / 5));
+    const bh = this.btnH();
+    const tabH = Math.max(bh, 24);
+    const pick = this.howPage % TOWERS.length;
+    const short = ['SOAP', 'STEAM', 'BLEACH', 'SOFTENER', 'DRYER'];
+    this.btns = TOWERS.map((info, i) => ({ x: 6 + i * 94, y: 16, w: 92, h: tabH, label: '', act: () => (this.howPage = i) }));
+    this.btns.push({ x: W / 2 - 60, y: this.H - bh - 6, w: 120, h: bh, label: 'BACK', act: () => this.goTitle() });
     TOWERS.forEach((info, i) => {
-      const y = 16 + i * rh;
+      const b = this.btns[i];
       const open = this.towerOpen(info.type);
-      this.text(info.name, 6, y + rh / 2 - 8, open ? info.color : '#4b5a88');
-      if (!open) this.text(info.unlock.toUpperCase(), 6, y + rh / 2 + 2, '#5d6b9a');
-      const ks: VKey[] = [info.t1, info.t2, info.a, info.b];
-      ks.forEach((k, j) => {
-        const x = 132 + j * 88;
-        const im = A.icons[k];
-        const s = rh < 40 ? 0.8 : 1;
-        g.globalAlpha = open ? 1 : 0.35;
-        g.drawImage(im, Math.round(x), Math.round(y + 2), im.width * s, im.height * s);
-        g.globalAlpha = 1;
-        const v = V[k];
-        drawText(g, v.name.length > 12 ? v.name.split(' ').slice(0, 2).join(' ') : v.name, x + 26, y + 4, '#ffffff', 8);
-        const req = v.token ? (this.hasToken(v.token) ? 'TOKEN OK' : 'NEED TOKEN') : v.clean ? `CLEAN ${v.clean}` : `${v.cost}`;
-        drawText(g, (v.tier === 1 ? '' : '+') + v.cost + (v.tier === 3 ? '' : ''), x + 26, y + 14, '#ffe066', 8);
-        if (v.tier === 3) drawText(g, req, x + 26, y + 24, v.token ? (this.hasToken(v.token) ? '#7dff8a' : '#ff9fc4') : '#9fc2ff', 8);
-        if (j === 0 || j === 1) this.text('>', x + 80, y + 12, '#66c6b9');
-      });
+      const on = i === pick;
+      frame(g, b.x, b.y, b.w, b.h, on ? info.dark : '#132463', on || this.menuIdx === i ? info.color : '#3d66d1');
+      const im = A.icons[info.t1];
+      const s = (tabH - 4) / im.height;
+      g.globalAlpha = open ? 1 : 0.4;
+      g.drawImage(im, b.x + 4, b.y + 2, Math.round(im.width * s), tabH - 4);
+      g.globalAlpha = 1;
+      this.text(short[i], b.x + 4 + Math.round(im.width * s) + (b.w - 8 - Math.round(im.width * s)) / 2, b.y + tabH / 2 - 4, open ? '#ffffff' : '#5d6b9a', 'center');
+    });
+    this.button(this.btns[5], this.menuIdx === 5);
+    const info = TOWERS[pick];
+    const open = this.towerOpen(info.type);
+    const y0 = 16 + tabH + 4;
+    const ch = Math.floor((this.H - bh - 10 - y0 - 4) / 2);
+    const tags = ['T1', 'T2', 'T3A', 'T3B'];
+    [info.t1, info.t2, info.a, info.b].forEach((k, i) => {
+      const v = V[k];
+      const x = 6 + (i % 2) * 236,
+        y = y0 + Math.floor(i / 2) * (ch + 4);
+      frame(g, x, y, 232, ch, '#0d1330', open ? info.color : '#3d66d1');
+      const im = A.icons[k];
+      g.globalAlpha = open ? 1 : 0.4;
+      g.drawImage(im, x + 6, y + 5);
+      g.globalAlpha = 1;
+      this.text(`${tags[i]} ${v.name}`, x + 40, y + 6, open ? info.color : '#7f8bb5');
+      this.text(v.tier === 1 ? `COST ${v.cost}` : `UPGRADE +${v.cost}`, x + 40, y + 17, '#ffe066');
+      if (v.clean) this.text(`CLEAN COUNT ${v.clean}`, x + 40, y + 28, '#9fc2ff');
+      else if (v.token) this.text(this.hasToken(v.token) ? `${TOKENS[v.token].name} OK` : `NEEDS ${TOKENS[v.token].name}`, x + 40, y + 28, this.hasToken(v.token) ? '#7dff8a' : '#ff9fc4');
+      const lines = [this.towerInfo(k, null).lines[0], ...wrap(v.desc, 27)];
+      if (v.clean) lines.push(...wrap(`(${info.cleanWhat})`, 27));
+      if (v.token && !this.hasToken(v.token)) lines.push(...wrap(`From the ${TOKENS[v.token].from}`, 27));
+      if (!open && i === 0) lines.splice(1, 0, ...wrap(`LOCKED: ${info.unlock.toUpperCase()}`, 27));
+      const fit = Math.max(1, Math.floor((ch - 42) / 10));
+      lines.slice(0, fit).forEach((l, j) => this.text(l, x + 6, y + 40 + j * 10, j === 0 ? '#ffffff' : !open && i === 0 && j <= wrap(`LOCKED: ${info.unlock.toUpperCase()}`, 27).length ? '#ff9fc4' : '#c9d3ef'));
     });
   }
 
@@ -1778,7 +1811,7 @@ export class Game {
       });
     }
     const n = list.length;
-    const R = Math.max(26, n > 1 ? (ir * 2 + 3) / (2 * Math.sin(Math.PI / Math.max(n, 3))) : 0, ir * 1.6);
+    const R = Math.max(n >= 4 ? 32 : 26, n > 1 ? (ir * 2 + 3) / (2 * Math.sin(Math.PI / Math.max(n, 3))) : 0, ir * 1.6);
     cx = Math.max(R + ir + 2, Math.min(W - R - ir - 2, cx));
     cy = Math.max(HUD + R + ir + 2, Math.min(HUD + BOARD_H - R - ir - 2, cy));
     const start = n === 1 ? -Math.PI / 2 : n === 2 ? -Math.PI * 0.75 : -Math.PI / 2;

@@ -49,16 +49,17 @@ function boot() {
     game.resize(touchOn);
     const H = game.H;
     const { w: vw, h: vh } = layoutSize();
-    const portrait = touchOn && vh > vw;
+    const controls = touchOn && game.mode === 'play';
+    const portrait = controls && vh > vw;
     document.body.classList.toggle('portrait', portrait);
     document.body.classList.toggle('touch', touchOn);
     let a = { x: 0, y: 0, w: vw, h: vh };
     const tray = 76;
-    if (touchOn) {
+    if (controls) {
       if (!portrait) {
         const side = Math.round(Math.min(132, Math.max(88, vw * 0.12)));
         a = { x: side, y: 0, w: vw - side * 2, h: vh - tray };
-      } else a = { x: 0, y: 52, w: vw, h: Math.max(120, vh - 52 - tray - 84) };
+      } else a = { x: 0, y: 60, w: vw, h: Math.max(120, vh - 60 - tray - 84) };
     }
     const dpr = window.devicePixelRatio || 1;
     const exact = Math.min(a.w / W, a.h / H) * dpr;
@@ -67,7 +68,7 @@ function boot() {
     const cw = (W * dev) / dpr,
       ch = (H * dev) / dpr;
     const left = Math.round(a.x + (a.w - cw) / 2),
-      top = Math.round(portrait ? a.y : a.y + (a.h - ch) / 2);
+      top = Math.round(a.y + (a.h - ch) / 2);
     cv.style.width = cw + 'px';
     cv.style.height = ch + 'px';
     cv.style.left = left + 'px';
@@ -129,6 +130,7 @@ function boot() {
     if (on !== shown) {
       shown = on;
       touchRoot.classList.toggle('on', on);
+      layout();
     }
     if (on) ui.sync();
     game.draw();
