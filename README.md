@@ -20,6 +20,9 @@ Play it at https://captainlaundry.github.io/captain-laundry/suds-run/ or with th
 The fifth game, **Captain Laundry: Spin Cycle**, is a retro first-person blaster.
 Play it at https://captainlaundry.github.io/captain-laundry/spin-cycle/ or with the **SPIN CYCLE** button on the survivor title screen.
 
+The sixth game, **Captain Laundry: Wash Defense**, is a tower defense game.
+Play it at https://captainlaundry.github.io/captain-laundry/wash-defense/ or with the **WASH DEFENSE** button on the survivor title screen.
+
 ## Controls
 
 | | Desktop | Phone / tablet |
@@ -153,6 +156,32 @@ The game lives in `spin-cycle/` (`spin-cycle/index.html` and `spin-cycle/src/`).
 It reuses the quest's shaded painter and hero sprite, and its art, levels, music and sound effects are original and generated in code.
 Add `?level=1`–`5` (and optionally `&diff=1`–`3`) to start at a level and `?touch` to force the on-screen controls.
 With `?debug`, `N` finishes the level, `G` toggles god mode, `K` gives every tag, `I` gives every weapon, full ammo, health and armor, and `B` jumps to the boss. `?auto` turns on a simple autoplayer.
+
+## Wash Defense
+
+Rogue laundry is marching on the basket. Build soap, steam, bleach, softener and dryer towers along the aisle, evolve them, and call in Captain Laundry's own moves before the socks, lint and stains get through.
+
+![Wash Defense](screenshots/wash-defense-laundromat.png)
+
+| | Desktop | Phone / tablet |
+|---|---|---|
+| Build, upgrade, sell | Click a pad or tower for its radial menu, or press 1-5 and click a pad | Tap a pad or tower, then tap a choice twice (first tap shows its stats), or pick from the tray and tap a pad |
+| Next wave / speed | Space starts the next wave, then toggles 2x | NEXT WAVE / SPEED button |
+| Captain abilities | Q Spin-Cycle Splash, W Pod Bomb, then click to aim | The two round buttons above the tray, then tap to aim |
+| Pause / mute | Esc or P / M (the game also pauses when the tab is hidden) | PAUSE / SOUND buttons |
+
+- **Towers:** Soap Jet, Steam Blast, Bleach Sprayer, Softener Slow and Dryer Zapper. Each goes Tier 1, Tier 2, then one of two Tier 3 evolutions: the A branch unlocks with that tower's Clean Count, and the B branch with a Token. The **TOWERS** screen lists every stat.
+- **Tokens:** the first Lint Golem Elite drops the Foam Token, the first Detergent Demon Elite the Lavender Token, and the Red Wine, Grease and Mud Stain Bosses drop the Oxy, Iron and Spark Tokens. Tokens are kept for good.
+- **Captain abilities:** Spin-Cycle Splash (Wet in a 2.5 tile radius and a 3 tile knockback, 20s cooldown) and Detergent Pod Bomb (80 damage in 1.5 tiles that pops Suds Shields, 25s cooldown).
+- **Combos:** Shock Surge, Scald, Slip-n-Slide, Stain Out, Fluff Fire and Static Cling Zap. Mixing towers is how you win.
+- **Enemies:** Sock Swarms (fast, hop single shots), Lint Golems (split into Lint Blobs), Detergent Demons (shield their friends and heal while Wet, so Bleach them) and Cold-Snap Sheets (fly over corners).
+- **Boards:** Laundromat Floor (folding tables, spilling washers), Commercial Warehouse (fast and slow lanes with a junction switch, girder pads with +1 range), Outdoor Drying Yard (rain and sun weather, flying shortcuts) and Mall Corridor (a fountain shortcut you can block, Flash Sale waves). Each has 20 waves, with an Elite on wave 10, a mini-stain on wave 15 and a Stain Boss on wave 20, ending with the Stain Queen in the mall.
+- **Endless (Overload Cycle):** unlocks after the Mall. Enemies get about 8% tougher every wave, a mutator (Hot Wash, Heavy Soil, Permanent Press) joins every 5 waves, and a random Stain Boss shows up every 10. The best wave per board is saved.
+- Cleared boards, unlocked towers, Tokens and endless records save to the browser.
+
+The game lives in `wash-defense/` (`wash-defense/index.html` and `wash-defense/src/`). It reuses the quest's shaded painter and hero sprite, and its towers, enemies, boards, music and sound effects are original and generated in code.
+Add `?map=1`–`4` (and optionally `&endless`) to jump straight into a board and `?touch` to force the on-screen controls.
+`?debug` unlocks every board, tower and Token. In a run, `K` adds 1000 Suds, `N` clears the current wave, `B` makes the next wave the boss, `G` toggles god mode, `C` adds Clean Count to the selected tower, `F` toggles 4x speed, `T` saves every Token and `L` drops to 1 life. `?auto` turns on a simple autoplayer.
 
 ## Development
 
