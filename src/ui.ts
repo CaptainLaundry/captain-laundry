@@ -189,8 +189,14 @@ export class UI {
       sound.play('select');
       location.href = './wash-defense/';
     });
+    const kart = h('button', 'btn', 'SUDS KART');
+    kart.title = 'Captain Laundry: Suds Kart, an arcade kart racer';
+    kart.addEventListener('click', () => {
+      sound.play('select');
+      location.href = './suds-kart/';
+    });
     const row = h('div', 'row');
-    row.append(evo, quest, tower, run, spin, wash, this.muteButton());
+    row.append(evo, quest, tower, run, spin, wash, kart, this.muteButton());
     const how = h(
       'p',
       'how',

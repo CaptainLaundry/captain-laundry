@@ -1118,9 +1118,10 @@ export class Game {
       ['TOWER OF SUDS', '../tower/'],
       ['SUDS RUN', '../suds-run/'],
       ['SPIN CYCLE', '../spin-cycle/'],
+      ['SUDS KART', '../suds-kart/'],
     ];
     this.btns = items.map(([label, url], i) => ({ x: W / 2 - 90, y: 30 + i * (bh + 5), w: 180, h: bh, label, act: () => this.onLeave(url) }));
-    this.btns.push({ x: W / 2 - 90, y: 30 + 5 * (bh + 5) + 6, w: 180, h: bh, label: 'BACK', act: () => this.goTitle() });
+    this.btns.push({ x: W / 2 - 90, y: 30 + items.length * (bh + 5) + 6, w: 180, h: bh, label: 'BACK', act: () => this.goTitle() });
     this.drawBtns();
   }
 

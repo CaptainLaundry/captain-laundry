@@ -535,6 +535,7 @@ export class Game {
         { label: () => 'TOWER OF SUDS', act: () => this.onLeave('../tower/') },
         { label: () => 'SUDS RUN', act: () => this.onLeave('../suds-run/') },
         { label: () => 'WASH DEFENSE', act: () => this.onLeave('../wash-defense/') },
+        { label: () => 'SUDS KART', act: () => this.onLeave('../suds-kart/') },
         { label: () => 'BACK', act: () => this.mainMenu() },
       ],
     };
