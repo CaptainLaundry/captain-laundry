@@ -26,6 +26,8 @@ Play it at https://captainlaundry.github.io/captain-laundry/wash-defense/ or wit
 The seventh game, **Captain Laundry: Suds Kart**, is an arcade kart racer.
 Play it at https://captainlaundry.github.io/captain-laundry/suds-kart/ or with the **SUDS KART** button on the survivor title screen.
 
+**Character design:** the standing character rules for every Captain Laundry game, including the signature looks of Captain Laundry and Ironing Girl, are in [DESIGN.md](DESIGN.md). Read them before adding or redrawing a character.
+
 ## Controls
 
 | | Desktop | Phone / tablet |
