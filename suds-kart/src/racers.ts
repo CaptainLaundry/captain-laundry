@@ -35,7 +35,8 @@ export interface RacerDef {
 export const CYAN: Ramp = ['#06303e', '#0b5266', '#11809a', '#1fb2c6', '#4fdae6', '#a8f4f8'];
 export const CORAL: Ramp = ['#4a0f14', '#86202a', '#c2363a', '#e85a52', '#ff8a74', '#ffc2ab'];
 const STEAM: Ramp = ['#6f7fa0', '#97a8c6', '#c2cee2', '#e2e9f5', '#ffffff'];
-const HAIR: Ramp = ['#0a0a18', '#17162e', '#26244a', '#38356a', '#504c92'];
+/** Ironing Girl's red hair: deep auburn shadows up to copper and ginger highlights. */
+const HAIR: Ramp = ['#2a0705', '#4f0f09', '#7c1c0c', '#a8310f', '#d14f16', '#ee7a2a', '#ffad5e'];
 const RUBBER: Ramp = ['#101219', '#1f222e', '#323646', '#4b5064'];
 const SOCK: Ramp = ['#5e5a52', '#9f978a', '#d8d2c4', '#f2eee4', '#ffffff'];
 const STRIPE: Ramp = ['#5c1111', '#a52222', '#d63a3a', '#f05b5b'];
@@ -224,14 +225,15 @@ function ironingGirl(m: Model, p: Pose) {
   for (const s of [-1, 1]) m.ell([s * 4.8, 11.4, 0], [2.1, 1.7, 2.1], CYAN);
   arms(m, p, CORAL, CYAN, 11, 4.6, 1.4, 1.7);
   const sway = p.phase ? 0.12 : -0.12;
-  m.ell([0, 19.5, -8.2], [2.5, 5, 2.8], HAIR, { rot: [-0.95, sway, 0], group: 'hair' });
-  m.ell([0, 15, -10.5], [2, 3.2, 2.2], HAIR, { rot: [-0.6, sway * 2, 0], group: 'hair' });
+  const strands = (q: V3) => (Math.sin(q[0] * 1.9 + q[1] * 0.3) > 0.72 ? -1 : 0);
+  m.ell([0, 19.5, -8.2], [2.5, 5, 2.8], HAIR, { rot: [-0.95, sway, 0], group: 'hair', pat: strands });
+  m.ell([0, 15, -10.5], [2, 3.2, 2.2], HAIR, { rot: [-0.6, sway * 2, 0], group: 'hair', pat: strands });
   const hc: V3 = [0, 18.3, 0.8],
     hr: V3 = [6.5, 6.3, 6.3];
   m.ell(hc, hr, R.skin, { amb: 0.45 });
-  m.ell([0, 19.6, -1.2], [7, 6.8, 6.6], HAIR, { group: 'hair' });
-  for (const s of [-1, 1]) m.ell([s * 5.3, 17.6, 1.6], [2, 4.4, 3], HAIR, { group: 'hair' });
-  m.ell([0, 23, 3.4], [5.4, 2.1, 3.2], HAIR, { group: 'hair' });
+  m.ell([0, 19.6, -1.2], [7, 6.8, 6.6], HAIR, { group: 'hair', pat: strands });
+  for (const s of [-1, 1]) m.ell([s * 5.3, 17.6, 1.6], [2, 4.4, 3], HAIR, { group: 'hair', pat: (q) => (Math.sin(q[2] * 1.8) > 0.7 ? -1 : 0) });
+  m.ell([0, 23, 3.4], [5.4, 2.1, 3.2], HAIR, { group: 'hair', pat: strands });
   m.cyl([0, 21.4, -0.3], [7.3, 1.05, 7.2], R.silver, { group: 'band', bevel: 0.5 });
   m.box([-0.9, 22.2, 7], [1.5, 1.5, 0.7], R.gold, { rot: [0, 0, 0.62], group: 'crest' });
   m.box([0.9, 22.2, 7], [1.5, 1.5, 0.7], R.gold, { rot: [0, 0, -0.62], group: 'crest' });
