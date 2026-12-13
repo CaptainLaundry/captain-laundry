@@ -4,7 +4,7 @@ import { logo } from '../../quest/src/mock';
 import { Art, buildBoard, enemyKey } from './art';
 import { sound, Track } from './audio';
 import { ABILITIES, COMBOS, ENEMIES, sellValue, TINFO, TOKEN_IDS, TOKENS, TokenId, TOWERS, TowerType, V, Variant, VKey } from './data';
-import { MAPS, ROWS, T } from './maps';
+import { MapDef, MAPS, ROWS, T } from './maps';
 import { Enemy, Pad, Tower, World } from './sim';
 import { MUTATORS } from './waves';
 
@@ -601,7 +601,7 @@ export class Game {
     }
     const m = MAPS[this.mapIdx];
     if (m.junction && !best) {
-      const [jx, jy] = [m.junction[0] - 1, m.junction[1] - 1];
+      const [jx, jy] = m.lever ?? [m.junction[0] - 1, m.junction[1]];
       if (Math.hypot((jx + 0.5) * T - x, HUD + (jy + 0.5) * T - y) < r || Math.hypot((m.junction[0] + 0.5) * T - x, HUD + (m.junction[1] + 0.5) * T - y) < r) {
         if (!w.toggleJunction()) {
           sound.play('deny');
@@ -1126,6 +1126,67 @@ export class Game {
   }
 
   // ---------------------------------------------------------------- play
+  /** Conveyor chevrons that run at each belt's speed: orange on fast belts, blue on slow ones. */
+  private drawBelts(m: MapDef) {
+    const g = this.g;
+    const seen = new Set<string>();
+    for (const k of m.ground) {
+      const def = m.routes[k];
+      for (let i = 0; i < def.pts.length - 1; i++) {
+        const [x0, y0] = def.pts[i],
+          [x1, y1] = def.pts[i + 1];
+        const key = `${x0},${y0},${x1},${y1}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const sp = def.speed?.[i] ?? 1;
+        const len = Math.hypot(x1 - x0, y1 - y0);
+        const ux = Math.round((x1 - x0) / len),
+          uy = Math.round((y1 - y0) / len);
+        g.fillStyle = sp > 1 ? 'rgba(255,146,58,0.55)' : sp < 1 ? 'rgba(122,182,255,0.5)' : 'rgba(232,236,246,0.35)';
+        // Corner and junction cells stay clear so each turn reads as a turntable plate.
+        for (let s = (this.t * 1.1 * sp) % 1; s < len; s += 1) {
+          if (s < 0.45 || s > len - 0.45) continue;
+          const cx = Math.round((x0 + 0.5 + ux * s) * T),
+            cy = Math.round((y0 + 0.5 + uy * s) * T);
+          for (let j = -3; j <= 3; j++)
+            for (let a = 2 - Math.abs(j); a >= 1 - Math.abs(j); a--) g.fillRect(cx + ux * a - uy * j, cy + uy * a + ux * j, 1, 1);
+        }
+      }
+    }
+  }
+
+  /** Open sliding gate where the two lanes rejoin: a panel parked on each side of the belt over a floor rail. */
+  private drawMergeGate(gx: number, gy: number, front: boolean) {
+    const g = this.g;
+    const x0 = gx * T + 2,
+      x1 = (gx + 1) * T - 2,
+      top = gy * T,
+      bot = (gy + 1) * T;
+    const panel = (base: number, lit: boolean) => {
+      g.fillStyle = '#16131f';
+      g.fillRect(x0 - 1, base - 9, x1 - x0 + 2, 10);
+      for (let x = x0; x < x1; x++) {
+        g.fillStyle = Math.floor((x + base) / 3) % 2 ? '#f2c21a' : '#2a2c36';
+        g.fillRect(x, base - 8, 1, 6);
+      }
+      g.fillStyle = '#8a93a8';
+      g.fillRect(x0, base - 2, x1 - x0, 2);
+      g.fillStyle = '#5b606d';
+      g.fillRect(x0, base - 11, 2, 3);
+      g.fillRect(x1 - 2, base - 11, 2, 3);
+      g.fillStyle = lit ? '#ffb347' : '#7a3a10';
+      g.fillRect(x1 - 3, base - 13, 4, 3);
+    };
+    const blink = Math.floor(this.t * 3) % 2 === 0;
+    if (front) {
+      panel(bot + 4, !blink);
+      return;
+    }
+    g.fillStyle = 'rgba(22,19,31,0.55)';
+    for (let y = top + 2; y < bot - 2; y += 3) g.fillRect(x0 + 8, y, x1 - x0 - 16, 2);
+    panel(top + 1, blink);
+  }
+
   private drawPlay() {
     const g = this.g;
     const w = this.world!;
@@ -1143,25 +1204,7 @@ export class Game {
       py = (y: number) => Math.round(y * T);
     const t = this.t;
     // animated board details
-    if (m.theme === 'warehouse') {
-      g.fillStyle = 'rgba(255,255,255,0.08)';
-      for (const k of m.ground) {
-        const r = w.routes[k];
-        for (let d = (t * 1.2) % 1; d < r.len; d += 1) {
-          const p = r.at(d);
-          g.fillRect(px(p.x) - 1, py(p.y) - 1, 3, 3);
-        }
-      }
-      for (const d of m.decor.filter((d) => d.kind === 'belt')) {
-        g.fillStyle = '#1e2029';
-        g.fillRect(d.x * T - 8, d.y * T + 6, T + 16, 12);
-        g.fillStyle = '#4b4f5b';
-        for (let i = 0; i < 5; i++) g.fillRect(d.x * T - 8 + ((i * 8 + t * 16) % 40), d.y * T + 8, 3, 8);
-        g.fillStyle = '#f2c21a';
-        g.fillRect(d.x * T - 8, d.y * T + 5, T + 16, 1);
-        g.fillRect(d.x * T - 8, d.y * T + 18, T + 16, 1);
-      }
-    }
+    if (m.theme === 'warehouse') this.drawBelts(m);
     if (m.fountain) {
       const im = A.fountain[Math.floor(t * 4) % 3];
       g.drawImage(im, px(m.fountain[0] + 0.5) - im.width / 2, py(m.fountain[1] + 1.4) - im.height);
@@ -1208,9 +1251,11 @@ export class Game {
     }
     const [gx, gy] = m.goal;
     g.drawImage(A.basket, px(gx + 0.5) - 14, py(gy + 1) - 22);
+    if (m.merge) this.drawMergeGate(m.merge[0], m.merge[1], false);
     if (m.junction) {
       const [jx, jy] = m.junction;
-      g.drawImage(A.lever[w.junction], px(jx - 1), py(jy) - 2);
+      const [lx, ly] = m.lever ?? [jx - 1, jy];
+      g.drawImage(A.lever[w.junction], px(lx) + 2, py(ly));
       // lane arrows
       const show = (lane: 'up' | 'down', on: boolean) => {
         const ay = lane === 'up' ? py(jy - 1.6) : py(jy + 2.2);
@@ -1220,7 +1265,7 @@ export class Game {
       };
       show('up', w.junction !== 'down');
       show('down', w.junction !== 'up');
-      if (!w.inWave && Math.floor(t * 2) % 2) this.text(this.touch ? 'TAP' : 'CLICK', px(jx - 0.5), py(jy) - 12, '#ffe066', 'center');
+      if (!w.inWave && Math.floor(t * 2) % 2) this.text(this.touch ? 'TAP' : 'CLICK', Math.max(22, px(lx)), py(ly) - 9, '#ffe066', 'center');
     }
     if (m.block) {
       const [bx, by] = m.block;
@@ -1267,6 +1312,8 @@ export class Game {
     for (const tw of w.towers) ds.push({ y: tw.pad.y + 0.9, f: () => this.drawTower(tw) });
     for (const e of w.enemies) ds.push({ y: e.y + (e.flying ? 0.6 : 0), f: () => this.drawEnemy(e) });
     ds.push({ y: w.captain.y, f: () => this.drawCaptain() });
+    const mg = m.merge;
+    if (mg) ds.push({ y: mg[1] + 1.1, f: () => this.drawMergeGate(mg[0], mg[1], true) });
     ds.sort((a, b) => a.y - b.y);
     for (const d of ds) d.f();
     this.drawTowerAuras();
