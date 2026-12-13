@@ -969,7 +969,19 @@ function pathPx(theme: MapDef['theme'], x: number, y: number, edge: { n: boolean
     }
     case 'warehouse': {
       if (border) return (Math.floor((x + y) / 4) % 2 ? '#f2c21a' : '#16131f');
-      const roller = ly % 6 < 1;
+      const across = edge.e || edge.w,
+        along = edge.n || edge.s;
+      if (across && along) {
+        // Turntable plate on corners and junctions.
+        const dx = lx - T / 2 + 0.5,
+          dy = ly - T / 2 + 0.5;
+        const r = Math.hypot(dx, dy);
+        if (Math.abs(r - 8) < 0.7) return '#1e2029';
+        if (r < 8 && (lx % 6 === 3) && (ly % 6 === 3)) return '#5b606d';
+        return r < 8 ? '#3a3e48' : n > 0.85 ? '#4b4f5b' : '#33363f';
+      }
+      // Rollers run across the direction of travel.
+      const roller = across ? lx % 6 < 1 : ly % 6 < 1;
       return roller ? '#1e2029' : n > 0.85 ? '#4b4f5b' : '#33363f';
     }
     case 'yard': {
@@ -1121,8 +1133,6 @@ export function buildArt(): Art {
         return forklift();
       case 'barrel':
         return barrel();
-      case 'belt':
-        return null;
       case 'pallet':
         return pallet();
       case 'tree':
