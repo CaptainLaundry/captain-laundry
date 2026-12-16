@@ -35,6 +35,9 @@ Play it at https://captainlaundry.github.io/captain-laundry/fold-stack/ or with 
 The tenth game, **Captain Laundry's Laundromat**, is a time-management game about running a busy laundromat.
 Play it at https://captainlaundry.github.io/captain-laundry/laundromat/ or with the **LAUNDROMAT** button on the survivor title screen.
 
+The eleventh game, **Sock Match**, is a match-3 puzzle about pairing up socks.
+Play it at https://captainlaundry.github.io/captain-laundry/sock-match/ or with the **SOCK MATCH** button on the survivor title screen.
+
 **Character design:** the standing character rules for every Captain Laundry game, including the signature looks of Captain Laundry and Ironing Girl, are in [DESIGN.md](DESIGN.md). Read them before adding or redrawing a character.
 
 ## Controls
@@ -296,6 +299,28 @@ Captain Laundry runs the Curbside Laundries laundromat for ten days before its g
 The game lives in `laundromat/` (`laundromat/index.html` and `laundromat/src/`). The machines, tables, baskets, bags and shop floor are painted in code with the quest's shaded painter, Captain Laundry and Ironing Girl reuse `quest/src/hero.ts` and `fold-rush/src/partner.ts`, the customers reuse the quest's villager painter, and the van comes from Fold Stack. The music and sound effects are original and synthesized with WebAudio (`src/chip.ts`).
 Add `?day=N` to jump straight to a day (with your saved upgrades), `?touch` to force the on-screen buttons and `?auto` to turn on a simple autoplayer.
 With `?debug`, `N` ends the day with a pass, `F` toggles 4x speed, `C` adds $500 and `U` buys every upgrade (from the next day).
+
+## Sock Match
+
+The dryer ate the pairs again. Swap neighbouring socks to line up three or more of the same design, set off cascades, pair up the lone socks and clean out the lint across 18 levels. Ironing Girl cheers you on from the top of the board and Captain Laundry from the bottom.
+
+![Sock Match](screenshots/sock-match.png)
+
+| | Mouse | Phone / tablet | Keyboard | Gamepad |
+|---|---|---|---|---|
+| Swap two socks | Drag a sock onto its neighbour, or click one and then a neighbour | Swipe a sock, or tap one and then a neighbour | Arrow keys / WASD move the cursor, Space, Enter, Z or X picks a sock, then an arrow swaps it | D-pad / left stick and A |
+| Pause / mute | Pause button (bottom left) | PAUSE / SOUND buttons | Esc or P / M (the game also pauses when the tab is hidden) | Start |
+
+- **Socks:** six original designs (red stripe, blue dot, green argyle, sunny yellow, purple zigzag and white sporty). A swap only counts if it makes a match; otherwise the socks swap back.
+- **Cascades:** socks fall to fill the gaps, and every chain reaction multiplies the points (FRESH!, SQUEAKY CLEAN!, SPOTLESS!, SUDS-TASTIC!). The board shuffles itself if no move is left, and a hint wiggles two socks if you stop for a few seconds.
+- **Specials:** line up 4 for a spin sock (clears its row or column), make an L or T for a suds bomb (clears a 3x3 area), and line up 5 for a washer, which washes away every sock of the colour you swap it with. Swap two specials together for bigger combos: two lines make a cross, a line and a bomb clear three rows and three columns, two bombs clear 5x5, a washer turns every sock of a colour into the special you swap it with, and two washers clear the whole board.
+- **Lone socks:** odd socks with a patch on them sit on the board and cannot be moved. Make a match of the same colour right next to one to pair it up (or catch it in a special's blast). In later levels more lone socks tumble in from the top.
+- **Lint:** fuzzy lint sits under some socks. Clear a sock on top of it to clean it; thick lint takes two clears.
+- **Levels:** each level has a move limit and goals (a score, a number of socks of one design, lone socks to pair or lint to clean). Moves left over when you finish pay a bonus, and your score earns up to 3 stars. Stars, unlocked levels and your best score on each level (the high score) save to the browser.
+
+The game lives in `sock-match/` (`sock-match/index.html` and `sock-match/src/`). The socks, washer, lint and bubbles are painted in code with the quest's shaded painter, Captain Laundry and Ironing Girl reuse `quest/src/hero.ts` and `fold-rush/src/partner.ts`, and the board logic (matching, specials and shuffles) is in `sock-match/src/board.ts` with the levels in `sock-match/src/levels.ts`. The music and sound effects are original and synthesized with WebAudio (`src/chip.ts`).
+Add `?level=N` to jump straight to a level, `?touch` to force the on-screen buttons and `?auto` to turn on an autoplayer.
+With `?debug`, `Y` completes the level's goals, `L` runs out of moves, `H` shuffles the board and `1` to `4` turn the sock under the keyboard cursor into a row, column, bomb or washer special.
 
 ## Development
 
