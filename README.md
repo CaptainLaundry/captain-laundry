@@ -29,6 +29,9 @@ Play it at https://captainlaundry.github.io/captain-laundry/suds-kart/ or with t
 The eighth game, **Captain Laundry: Fold Rush**, is a fast folding arcade game starring Ironing Girl.
 Play it at https://captainlaundry.github.io/captain-laundry/fold-rush/ or with the **FOLD RUSH** button on the survivor title screen.
 
+The ninth game, **Captain Laundry: Fold Stack**, is a falling-block puzzle where the blocks are folded laundry.
+Play it at https://captainlaundry.github.io/captain-laundry/fold-stack/ or with the **FOLD STACK** button on the survivor title screen.
+
 **Character design:** the standing character rules for every Captain Laundry game, including the signature looks of Captain Laundry and Ironing Girl, are in [DESIGN.md](DESIGN.md). Read them before adding or redrawing a character.
 
 ## Controls
@@ -242,6 +245,32 @@ Catch every piece before it falls, fold it with a quick combo, and toss it onto 
 The game lives in `fold-rush/` (`fold-rush/index.html` and `fold-rush/src/`). Ironing Girl's 2D sprite set (`fold-rush/src/partner.ts`), the belts, dryers, garments, customers and van are painted in code with the quest's shaded painter, and the music and sound effects are original and synthesized with WebAudio (`src/chip.ts`).
 Add `?wave=N` to start at a wave, `?touch` to force the on-screen controls and `?auto` to turn on a simple autoplayer.
 With `?debug`, `N` ends the wave, `G` toggles god mode, `K` loses a life, `O` toggles the autoplayer, `1` / `2` / `3` drop a Spin Cycle, Fresh Scent or Pickup Van, `R` drops a red shirt, `B` a fitted sheet and `C` a lone sock.
+
+## Fold Stack
+
+Folded laundry tumbles into a wicker basket. Fit the garments together so every row is full: a full row gets cinched into a laundry bag and flies off to the Curbside Laundries delivery van.
+Captain Laundry and Ironing Girl cheer you on from either side of the basket.
+
+![Fold Stack](screenshots/fold-stack.png)
+
+| | Keyboard | Mouse | Gamepad | Phone / tablet |
+|---|---|---|---|---|
+| Move | Left / Right or A / D (hold to slide) | Drag sideways on the basket | D-pad / left stick | Drag sideways, or the arrow buttons |
+| Rotate | Up, W or X (clockwise), Z (counter-clockwise) | Click | A / Y (clockwise), B / X (counter-clockwise) | Tap, or the ROT / CCW buttons |
+| Soft drop | Down or S | Drag down | D-pad down | Drag down, or the down arrow |
+| Hard drop | Space | Flick down | D-pad up | Flick down, or the DROP arrow |
+| Hold a piece | C or Shift | Click the HOLD box, or flick up | LB / RB | HOLD button, tap the HOLD box, or flick up |
+| Pause / mute | Esc or P / M (the game also pauses when the tab is hidden) | Pause button (top right) | Start | PAUSE / SOUND buttons |
+
+- **Pieces:** seven folded garments, each its own shape and fabric: a towel (2x2 square), jeans (a long bar), a T-shirt (T), green and pink socks (the two zig-zags), a hoodie and a sweater (the two L shapes). Pieces come from a shuffled bag, so you see each garment once every seven pieces.
+- **Help:** a ghost outline shows where the piece will land, the NEXT box shows the next three pieces, and HOLD stores one piece for later (once per piece). Pieces can slide and turn for a moment after they touch down, and rotations kick off walls and the stack.
+- **Scoring:** 1 to 4 rows at once are a Single, Double or Triple Bag and a **Full Load** (100 / 300 / 500 / 800 points, times the level). Back-to-back Full Loads score half again, chained clears add a combo bonus, emptying the basket is worth a Spotless bonus, and soft and hard drops add 1 and 2 points per row.
+- **Levels:** every 10 rows is a new level, and the laundry falls faster. Pick a start level from 1 to 15 on the title screen. The music speeds up as you go.
+- The top 5 scores save to the browser (HIGH SCORES on the title screen).
+
+The game lives in `fold-stack/` (`fold-stack/index.html` and `fold-stack/src/`). The garment fabrics, basket, bags and van are painted in code with the quest's shaded painter, the two characters come from `quest/src/hero.ts` and `fold-rush/src/partner.ts`, and the music and sound effects are original and synthesized with WebAudio (`src/chip.ts`).
+Add `?level=N` to start straight away at a level, `?touch` to force the on-screen controls and `?auto` to turn on a simple autoplayer.
+With `?debug`, `L` adds 10 rows (one level), `K` ends the game, `N` empties the basket, `G` adds four rows of junk and `1` to `7` swap the falling piece.
 
 ## Development
 

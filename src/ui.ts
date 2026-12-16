@@ -201,8 +201,14 @@ export class UI {
       sound.play('select');
       location.href = './fold-rush/';
     });
+    const stack = h('button', 'btn', 'FOLD STACK');
+    stack.title = 'Captain Laundry: Fold Stack, a falling-laundry block puzzle';
+    stack.addEventListener('click', () => {
+      sound.play('select');
+      location.href = './fold-stack/';
+    });
     const row = h('div', 'row');
-    row.append(evo, quest, tower, run, spin, wash, kart, fold, this.muteButton());
+    row.append(evo, quest, tower, run, spin, wash, kart, fold, stack, this.muteButton());
     const how = h(
       'p',
       'how',
