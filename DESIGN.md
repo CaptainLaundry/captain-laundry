@@ -1,6 +1,6 @@
 # Captain Laundry character design guidelines
 
-These are the standing character rules for every Captain Laundry game in this repo (the survivor game, Quest, Tower of Suds, Suds Run, Spin Cycle, Wash Defense, Suds Kart and Fold Rush) and for any future title.
+These are the standing character rules for every Captain Laundry game in this repo (the survivor game, Quest, Tower of Suds, Suds Run, Spin Cycle, Wash Defense, Suds Kart, Fold Rush, Fold Stack, Captain Laundry's Laundromat and Sock Match) and for any future title.
 Follow them for new characters, updates and redraws so the cast stays recognisable from game to game.
 
 ## Standing rules
