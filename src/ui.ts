@@ -207,8 +207,14 @@ export class UI {
       sound.play('select');
       location.href = './fold-stack/';
     });
+    const mat = h('button', 'btn', 'LAUNDROMAT');
+    mat.title = "Captain Laundry's Laundromat, a laundry time-management game";
+    mat.addEventListener('click', () => {
+      sound.play('select');
+      location.href = './laundromat/';
+    });
     const row = h('div', 'row');
-    row.append(evo, quest, tower, run, spin, wash, kart, fold, stack, this.muteButton());
+    row.append(evo, quest, tower, run, spin, wash, kart, fold, stack, mat, this.muteButton());
     const how = h(
       'p',
       'how',

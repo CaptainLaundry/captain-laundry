@@ -32,6 +32,9 @@ Play it at https://captainlaundry.github.io/captain-laundry/fold-rush/ or with t
 The ninth game, **Captain Laundry: Fold Stack**, is a falling-block puzzle where the blocks are folded laundry.
 Play it at https://captainlaundry.github.io/captain-laundry/fold-stack/ or with the **FOLD STACK** button on the survivor title screen.
 
+The tenth game, **Captain Laundry's Laundromat**, is a time-management game about running a busy laundromat.
+Play it at https://captainlaundry.github.io/captain-laundry/laundromat/ or with the **LAUNDROMAT** button on the survivor title screen.
+
 **Character design:** the standing character rules for every Captain Laundry game, including the signature looks of Captain Laundry and Ironing Girl, are in [DESIGN.md](DESIGN.md). Read them before adding or redrawing a character.
 
 ## Controls
@@ -271,6 +274,28 @@ Captain Laundry and Ironing Girl cheer you on from either side of the basket.
 The game lives in `fold-stack/` (`fold-stack/index.html` and `fold-stack/src/`). The garment fabrics, basket, bags and van are painted in code with the quest's shaded painter, the two characters come from `quest/src/hero.ts` and `fold-rush/src/partner.ts`, and the music and sound effects are original and synthesized with WebAudio (`src/chip.ts`).
 Add `?level=N` to start straight away at a level, `?touch` to force the on-screen controls and `?auto` to turn on a simple autoplayer.
 With `?debug`, `L` adds 10 rows (one level), `K` ends the game, `N` empties the basket, `G` adds four rows of junk and `1` to `7` swap the falling piece.
+
+## Captain Laundry's Laundromat
+
+Captain Laundry runs the Curbside Laundries laundromat for ten days before its grand reopening. Customers line up with dirty laundry: take each load, wash it, dry it, fold it and hand the bag back before their patience runs out.
+
+![Captain Laundry's Laundromat](screenshots/laundromat.png)
+
+| | Mouse | Phone / tablet | Keyboard | Gamepad |
+|---|---|---|---|---|
+| Send Captain Laundry to a customer, machine, table or the van | Click it | Tap it | Arrow keys / WASD to pick, Space, Enter, Z or X to go | D-pad / left stick to pick, A to go |
+| Pause / mute | Pause button (top right) | PAUSE / SOUND buttons | Esc or P / M (the game also pauses when the tab is hidden) | Start |
+
+- **The loop:** tap a customer in line to take their basket, tap a free washer to load it, tap the washer again when it is done and then a free dryer, then a folding table to fold the load. Tap the folded bag and then its owner in the waiting chairs to get paid. Each load carries its owner's colour tag.
+- **Planning:** Captain Laundry carries two loads at once and does up to five tapped jobs in order (numbered markers show the queue). Doing the same job twice or more in a row earns a chain bonus.
+- **Customers:** hearts show patience. It drains while they wait in line and more slowly once they are seated, and when it runs out they walk out. Happier customers tip more. Hurried customers in suits tip big but have little patience, grannies are patient, and once you own the van some customers order delivery (bring their bag to the van before its timer runs out).
+- **Days:** each day runs from 9 AM to 6 PM with more customers than the day before and a money goal (1 star), plus 2- and 3-star targets. Miss the goal and you replay the day.
+- **Upgrades:** spend your earnings between days in the upgrade shop: extra washers, dryers and folding tables, turbo washers, hot dryers, running shoes, a coffee bar (more patience), the delivery van, and hiring Ironing Girl, who folds every load put on a table.
+- Progress (day, cash, upgrades and stars) saves to the browser, and CONTINUE on the title screen picks up where you left off.
+
+The game lives in `laundromat/` (`laundromat/index.html` and `laundromat/src/`). The machines, tables, baskets, bags and shop floor are painted in code with the quest's shaded painter, Captain Laundry and Ironing Girl reuse `quest/src/hero.ts` and `fold-rush/src/partner.ts`, the customers reuse the quest's villager painter, and the van comes from Fold Stack. The music and sound effects are original and synthesized with WebAudio (`src/chip.ts`).
+Add `?day=N` to jump straight to a day (with your saved upgrades), `?touch` to force the on-screen buttons and `?auto` to turn on a simple autoplayer.
+With `?debug`, `N` ends the day with a pass, `F` toggles 4x speed, `C` adds $500 and `U` buys every upgrade (from the next day).
 
 ## Development
 
