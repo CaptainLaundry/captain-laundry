@@ -28,7 +28,6 @@ const COMBOS: Record<Garment, Dir[]> = {
   sheet: ['left', 'right', 'up', 'down', 'left', 'right'],
 };
 const POINTS: Record<Garment, number> = { towel: 100, shirt: 150, pants: 150, sheet: 1000 };
-const ITEM_W: Record<Garment, number> = { towel: 24, shirt: 24, pants: 26, sheet: 38 };
 const SHEET_TIME = 7;
 
 const TIPS = [
@@ -100,11 +99,6 @@ interface Popup {
   text: string;
   col: string;
   t: number;
-}
-
-interface MenuItem {
-  label: string;
-  act: () => void;
 }
 
 export class Game {
