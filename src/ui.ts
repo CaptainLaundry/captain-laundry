@@ -219,8 +219,14 @@ export class UI {
       sound.play('select');
       location.href = './sock-match/';
     });
+    const squad = h('button', 'btn', 'SUDS SQUADRON');
+    squad.title = 'Captain Laundry: Suds Squadron, a vertical-scrolling arcade shooter';
+    squad.addEventListener('click', () => {
+      sound.play('select');
+      location.href = './suds-squadron/';
+    });
     const row = h('div', 'row');
-    row.append(evo, quest, tower, run, spin, wash, kart, fold, stack, mat, sock, this.muteButton());
+    row.append(evo, quest, tower, run, spin, wash, kart, fold, stack, mat, sock, squad, this.muteButton());
     const how = h(
       'p',
       'how',

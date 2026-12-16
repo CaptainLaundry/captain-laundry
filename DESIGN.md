@@ -1,6 +1,6 @@
 # Captain Laundry character design guidelines
 
-These are the standing character rules for every Captain Laundry game in this repo (the survivor game, Quest, Tower of Suds, Suds Run, Spin Cycle, Wash Defense, Suds Kart, Fold Rush, Fold Stack, Captain Laundry's Laundromat and Sock Match) and for any future title.
+These are the standing character rules for every Captain Laundry game in this repo (the survivor game, Quest, Tower of Suds, Suds Run, Spin Cycle, Wash Defense, Suds Kart, Fold Rush, Fold Stack, Captain Laundry's Laundromat, Sock Match and Suds Squadron) and for any future title.
 Follow them for new characters, updates and redraws so the cast stays recognisable from game to game.
 
 ## Standing rules
@@ -25,6 +25,7 @@ The hero of every game. A laundromat superhero in a washer-drum helmet.
 | Cape | Red, flowing behind | `R.red` |
 | Gloves, boots, shoulders | Silver | `R.silver` |
 | Suds Kart ride | Turbo Washer: a silver washer body with cyan trim, a glass porthole nose and drum wheels. Bubble exhaust. | `R.silver`, `CYAN` |
+| Suds Squadron plane | Twin-boom suds fighter: silver booms with red engine cowls, navy wings with red tips and a central nacelle with a washer-porthole nose. His silver helmet and red cape stripe show through the canopy. Soap-bubble cannons. | `R.silver`, `R.navy`, `R.red` |
 
 ## Ironing Girl
 
@@ -41,6 +42,7 @@ Her 2D walking sprite set (front, back, side, carry, fold, toss) is in `fold-rus
 | Cape | White steam cape | `STEAM` |
 | HUD colour | `#ff7a64` (dark partner `#86202a`) | — |
 | Suds Kart ride | Steam-Iron Racer: a pointed silver soleplate, a coral shell with a cyan centre stripe and a silver iron handle at the back. Steam exhaust. | `R.silver`, `CORAL`, `CYAN` |
+| Suds Squadron plane | Steam-Iron Wingman: the same soleplate, shell and handle with coral-tipped wings. Her red hair, silver band and ponytail show in an open cockpit lined in dark cyan so the hair pops. Steam-beam guns. | `R.silver`, `CORAL`, `CYAN`, `HAIR` |
 
 ## Checklist for new or updated characters
 

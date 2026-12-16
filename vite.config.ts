@@ -4,8 +4,9 @@ import { defineConfig } from 'vite';
 // Relative base so the build works at https://<owner>.github.io/captain-laundry/ and locally.
 // One page per game: the survivor game at the root, the adventure game at /quest/, the climbing
 // platformer at /tower/, the side-scroller at /suds-run/, the first-person blaster at
-// /spin-cycle/, the tower defense game at /wash-defense/, the kart racer at /suds-kart/ and the
-// folding arcade game at /fold-rush/.
+// /spin-cycle/, the tower defense game at /wash-defense/, the kart racer at /suds-kart/, the
+// folding arcade game at /fold-rush/, the block puzzle at /fold-stack/, the time-management game at
+// /laundromat/, the match-3 puzzle at /sock-match/ and the vertical shooter at /suds-squadron/.
 export default defineConfig({
   base: './',
   build: {
@@ -24,6 +25,7 @@ export default defineConfig({
       stack: resolve(__dirname, 'fold-stack/index.html'),
       laundromat: resolve(__dirname, 'laundromat/index.html'),
       sock: resolve(__dirname, 'sock-match/index.html'),
+      squadron: resolve(__dirname, 'suds-squadron/index.html'),
       },
     },
   },

@@ -38,6 +38,9 @@ Play it at https://captainlaundry.github.io/captain-laundry/laundromat/ or with 
 The eleventh game, **Sock Match**, is a match-3 puzzle about pairing up socks.
 Play it at https://captainlaundry.github.io/captain-laundry/sock-match/ or with the **SOCK MATCH** button on the survivor title screen.
 
+The twelfth game, **Captain Laundry: Suds Squadron**, is a vertical-scrolling arcade shoot-'em-up with Ironing Girl flying as wingman.
+Play it at https://captainlaundry.github.io/captain-laundry/suds-squadron/ or with the **SUDS SQUADRON** button on the survivor title screen.
+
 **Character design:** the standing character rules for every Captain Laundry game, including the signature looks of Captain Laundry and Ironing Girl, are in [DESIGN.md](DESIGN.md). Read them before adding or redrawing a character.
 
 ## Controls
@@ -321,6 +324,30 @@ The dryer ate the pairs again. Swap neighbouring socks to line up three or more 
 The game lives in `sock-match/` (`sock-match/index.html` and `sock-match/src/`). The socks, washer, lint and bubbles are painted in code with the quest's shaded painter, Captain Laundry and Ironing Girl reuse `quest/src/hero.ts` and `fold-rush/src/partner.ts`, and the board logic (matching, specials and shuffles) is in `sock-match/src/board.ts` with the levels in `sock-match/src/levels.ts`. The music and sound effects are original and synthesized with WebAudio (`src/chip.ts`).
 Add `?level=N` to jump straight to a level, `?touch` to force the on-screen buttons and `?auto` to turn on an autoplayer.
 With `?debug`, `Y` completes the level's goals, `L` runs out of moves, `H` shuffles the board and `1` to `4` turn the sock under the keyboard cursor into a row, column, bomb or washer special.
+
+## Suds Squadron
+
+The Stain Armada is over the Soapy Sea. Captain Laundry takes off from the detergent carrier in his twin-boom suds fighter, blasts through six stages of stain fighters, static-cling interceptors and lint cruisers, takes down a multi-turret boss at the end of each one and lands back on the carrier. Shoot down a whole red squadron and Ironing Girl may join you in her steam-iron fighter.
+
+![Suds Squadron](screenshots/suds-squadron.png)
+
+| | Keyboard | Mouse | Phone / tablet | Gamepad |
+|---|---|---|---|---|
+| Fly | Arrow keys / WASD | Hold the left button and the fighter flies to the pointer | Drag anywhere (the fighter follows your finger's movement) | D-pad / left stick |
+| Fire | Space, Z or J (auto-fire is on by default, switch it in the title menu) | Holding the left button fires | Always automatic | A / Y / right trigger |
+| Spin Cycle Roll | X, K, C or Shift | Right-click | ROLL button | B / X / bumpers / left trigger |
+| Pause / mute | Esc or P / M (the game also pauses when the tab is hidden) | | PAUSE / SOUND buttons | Start |
+
+- **Spin Cycle Roll:** a loop that makes you invincible for about a second. You get 3 rolls per stage (refilled at every takeoff) and can carry up to 5. Unused rolls pay a bonus at the end of the stage.
+- **Ironing Girl wingmen:** shoot down a whole red squadron and it drops a power-up bubble; her badge is the most likely one while you fly without wingmen. Each badge brings in one steam-iron fighter on your left or right flank (up to 2). They bank with you, fire steam beams and soak up one hit each before peeling off (she always bails out OK). Her portrait lights up in the HUD for every wingman you have, and they fly home with you to the next stage.
+- **Other pickups** (from red formations, and sometimes lint cruisers): Twin and then Quad Suds Shot, the Heavy Detergent Blaster (faster, harder-hitting shots, two levels), an Extra Spin Roll, a Bleach Burst that clears the screen, and a 1-UP. Getting hit drops your shot and blaster one level and costs you any wingmen.
+- **Enemies:** stain fighters, purple static-cling interceptors that sweep in from the sides, red squadrons, heavy lint cruisers with their own guns and, from stage 3, fighters that sneak up from behind (a red ! shows where).
+- **Bosses:** the Lint Leviathan, the Dreadnought Dryer, the Static Storm Zeppelin, the Hamper Hulk, the Bleach Bomber and the Mega-Stain Fortress. Each has destructible turrets that shield its core; knock them all out and then destroy the core.
+- **Stages:** Soapy Sea, Laundromat Isles, Static Straits, Hamper Harbor, Bleach Reef and Stain Storm. Each ends with the carrier landing and a tally: an accuracy bonus for the share of enemies you shot down, a no-miss bonus and the roll bonus. Extra lives come at 30,000, 80,000, 150,000, 250,000 and 400,000 points, and the high score saves to the browser.
+
+The game lives in `suds-squadron/` (`suds-squadron/index.html` and `suds-squadron/src/`). The fighters, enemies, bosses, islands, carrier and sea are painted in code with the quest's shaded painter (`suds-squadron/src/art.ts` and `suds-squadron/src/scenery.ts`), Captain Laundry and Ironing Girl reuse `quest/src/hero.ts` and `fold-rush/src/partner.ts` for the portraits and the carrier deck, and the stages and boss patterns are in `suds-squadron/src/stages.ts`. The music, sound effects and propeller drone are original and synthesized with WebAudio (`src/chip.ts`).
+Add `?stage=N` to start on a stage, `?touch` to force the on-screen buttons and `?auto` to turn on an autoplayer.
+With `?debug`, in a stage `1` to `6` drop a wingman, spread shot, heavy blaster, roll, bleach burst or 1-UP pickup, `I` adds a wingman, `N` skips to the boss, `B` destroys the boss, `T` lands on the carrier, `G` toggles god mode, `L` takes a hit and `O` toggles the autoplayer.
 
 ## Development
 
