@@ -26,6 +26,9 @@ Play it at https://captainlaundry.github.io/captain-laundry/wash-defense/ or wit
 The seventh game, **Captain Laundry: Suds Kart**, is an arcade kart racer.
 Play it at https://captainlaundry.github.io/captain-laundry/suds-kart/ or with the **SUDS KART** button on the survivor title screen.
 
+The eighth game, **Captain Laundry: Fold Rush**, is a fast folding arcade game starring Ironing Girl.
+Play it at https://captainlaundry.github.io/captain-laundry/fold-rush/ or with the **FOLD RUSH** button on the survivor title screen.
+
 **Character design:** the standing character rules for every Captain Laundry game, including the signature looks of Captain Laundry and Ironing Girl, are in [DESIGN.md](DESIGN.md). Read them before adding or redrawing a character.
 
 ## Controls
@@ -213,6 +216,32 @@ The game lives in `suds-kart/` (`suds-kart/index.html` and `suds-kart/src/`). It
 The racers are modelled in code from 3D primitives and pre-rendered into turntable sprites with the quest's shaded painter. The tracks, music and sound effects are original and generated in code too.
 Add `?track=1`–`4` (and optionally `&mode=cup` or `&mode=trial`) to start a race straight away, `?racer=captain`, `ironing-girl`, `sock-bandit`, `lint-golem`, `detergent-demon` or `stain-queen` to pick a racer, and `?touch` to force the on-screen controls.
 With `?debug`, `I` cycles items, `L` skips a lap, `F` jumps to the finish, `B` boosts, `K` spins you out and `O` toggles auto-drive. `?auto` turns on auto-drive from the start.
+
+## Fold Rush
+
+Ironing Girl runs the folding station at the Suds City laundromat. Four dryers push clean laundry down four conveyor belts toward the edge.
+Catch every piece before it falls, fold it with a quick combo, and toss it onto the customer stack with the matching colour tag.
+
+![Fold Rush](screenshots/fold-rush.png)
+
+| | Keyboard | Mouse | Gamepad | Phone / tablet |
+|---|---|---|---|---|
+| Jump between tables | Up / Down or W / S | Click a table | D-pad / left stick | Tap a table, or the arrow buttons |
+| Run along a table | Left / Right or A / D | Click where to run | D-pad / left stick | Tap where to run |
+| Fold (combo shown over her head) | Arrow keys or WASD | Drag in the combo directions | D-pad | Swipe anywhere, or the arrow buttons |
+| Toss onto this table's stack | Space, Z, X or J | Click a stack | A / B / X / Y | TOSS button, or tap a stack |
+| Pause / mute | Esc or P / M (the game also pauses when the tab is hidden) | | Start | PAUSE / SOUND buttons |
+
+- **Laundry:** towels (2-move fold), shirts and pants (3 moves), and the fitted sheet boss (6 moves against a timer, worth 1000). Laundry that reaches the end of a belt falls off and costs a life.
+- **Orders:** each table has a customer with a colour tag (B, G, Y or W) and an order size. Every item carries a tag. Tossing onto the wrong stack is a complaint, and 3 complaints cost a life. Finished orders pay a bonus.
+- **Hazards:** lone socks go into your 3-slot sock pouch and pair up automatically with their match (a 4th unmatched sock is a pile-up complaint). The red shirt has to be tossed into the reject hamper; if it falls off a belt it lands in the whites and turns the white order pink.
+- **Power-ups:** Spin Cycle (every belt slows down for 8 seconds), Fresh Scent (double points for 10 seconds) and Pickup Van (ships every stack at once with a bonus).
+- **Waves:** belts get faster, the colour mix gets harder and orders get bigger every wave. Between waves the delivery van drives by with your accuracy, tips (better accuracy means bigger tips, plus a bonus for a wave with no drops) and a tip of the day.
+- The high score saves to the browser.
+
+The game lives in `fold-rush/` (`fold-rush/index.html` and `fold-rush/src/`). Ironing Girl's 2D sprite set (`fold-rush/src/partner.ts`), the belts, dryers, garments, customers and van are painted in code with the quest's shaded painter, and the music and sound effects are original and synthesized with WebAudio (`src/chip.ts`).
+Add `?wave=N` to start at a wave, `?touch` to force the on-screen controls and `?auto` to turn on a simple autoplayer.
+With `?debug`, `N` ends the wave, `G` toggles god mode, `K` loses a life, `O` toggles the autoplayer, `1` / `2` / `3` drop a Spin Cycle, Fresh Scent or Pickup Van, `R` drops a red shirt, `B` a fitted sheet and `C` a lone sock.
 
 ## Development
 

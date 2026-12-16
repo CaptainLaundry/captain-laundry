@@ -1,6 +1,6 @@
 # Captain Laundry character design guidelines
 
-These are the standing character rules for every Captain Laundry game in this repo (the survivor game, Quest, Tower of Suds, Suds Run, Spin Cycle, Wash Defense and Suds Kart) and for any future title.
+These are the standing character rules for every Captain Laundry game in this repo (the survivor game, Quest, Tower of Suds, Suds Run, Spin Cycle, Wash Defense, Suds Kart and Fold Rush) and for any future title.
 Follow them for new characters, updates and redraws so the cast stays recognisable from game to game.
 
 ## Standing rules
@@ -28,7 +28,8 @@ The hero of every game. A laundromat superhero in a washer-drum helmet.
 
 ## Ironing Girl
 
-Captain Laundry's speed-and-drift partner, introduced in Suds Kart. She is the reference design for future female leads.
+Captain Laundry's speed-and-drift partner, introduced in Suds Kart and the lead of Fold Rush. She is the reference design for future female leads.
+Her 2D walking sprite set (front, back, side, carry, fold, toss) is in `fold-rush/src/partner.ts`.
 
 | Part | Look | Ramp |
 |---|---|---|

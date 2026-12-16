@@ -195,8 +195,14 @@ export class UI {
       sound.play('select');
       location.href = './suds-kart/';
     });
+    const fold = h('button', 'btn', 'FOLD RUSH');
+    fold.title = 'Captain Laundry: Fold Rush, a Tapper-style folding arcade game';
+    fold.addEventListener('click', () => {
+      sound.play('select');
+      location.href = './fold-rush/';
+    });
     const row = h('div', 'row');
-    row.append(evo, quest, tower, run, spin, wash, kart, this.muteButton());
+    row.append(evo, quest, tower, run, spin, wash, kart, fold, this.muteButton());
     const how = h(
       'p',
       'how',
