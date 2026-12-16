@@ -2,9 +2,10 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
 // Relative base so the build works at https://<owner>.github.io/captain-laundry/ and locally.
-// Seven pages: the survivor game at the root, the adventure game at /quest/, the climbing
+// One page per game: the survivor game at the root, the adventure game at /quest/, the climbing
 // platformer at /tower/, the side-scroller at /suds-run/, the first-person blaster at
-// /spin-cycle/, the tower defense game at /wash-defense/ and the kart racer at /suds-kart/.
+// /spin-cycle/, the tower defense game at /wash-defense/, the kart racer at /suds-kart/ and the
+// folding arcade game at /fold-rush/.
 export default defineConfig({
   base: './',
   build: {
@@ -19,6 +20,10 @@ export default defineConfig({
         spin: resolve(__dirname, 'spin-cycle/index.html'),
         wash: resolve(__dirname, 'wash-defense/index.html'),
         kart: resolve(__dirname, 'suds-kart/index.html'),
+        fold: resolve(__dirname, 'fold-rush/index.html'),
+      stack: resolve(__dirname, 'fold-stack/index.html'),
+      laundromat: resolve(__dirname, 'laundromat/index.html'),
+      sock: resolve(__dirname, 'sock-match/index.html'),
       },
     },
   },

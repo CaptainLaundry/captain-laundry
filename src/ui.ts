@@ -195,8 +195,32 @@ export class UI {
       sound.play('select');
       location.href = './suds-kart/';
     });
+    const fold = h('button', 'btn', 'FOLD RUSH');
+    fold.title = 'Captain Laundry: Fold Rush, a Tapper-style folding arcade game';
+    fold.addEventListener('click', () => {
+      sound.play('select');
+      location.href = './fold-rush/';
+    });
+    const stack = h('button', 'btn', 'FOLD STACK');
+    stack.title = 'Captain Laundry: Fold Stack, a falling-laundry block puzzle';
+    stack.addEventListener('click', () => {
+      sound.play('select');
+      location.href = './fold-stack/';
+    });
+    const mat = h('button', 'btn', 'LAUNDROMAT');
+    mat.title = "Captain Laundry's Laundromat, a laundry time-management game";
+    mat.addEventListener('click', () => {
+      sound.play('select');
+      location.href = './laundromat/';
+    });
+    const sock = h('button', 'btn', 'SOCK MATCH');
+    sock.title = 'Captain Laundry: Sock Match, a sock-pairing puzzle';
+    sock.addEventListener('click', () => {
+      sound.play('select');
+      location.href = './sock-match/';
+    });
     const row = h('div', 'row');
-    row.append(evo, quest, tower, run, spin, wash, kart, this.muteButton());
+    row.append(evo, quest, tower, run, spin, wash, kart, fold, stack, mat, sock, this.muteButton());
     const how = h(
       'p',
       'how',

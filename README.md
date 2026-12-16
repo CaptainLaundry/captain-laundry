@@ -26,6 +26,18 @@ Play it at https://captainlaundry.github.io/captain-laundry/wash-defense/ or wit
 The seventh game, **Captain Laundry: Suds Kart**, is an arcade kart racer.
 Play it at https://captainlaundry.github.io/captain-laundry/suds-kart/ or with the **SUDS KART** button on the survivor title screen.
 
+The eighth game, **Captain Laundry: Fold Rush**, is a fast folding arcade game starring Ironing Girl.
+Play it at https://captainlaundry.github.io/captain-laundry/fold-rush/ or with the **FOLD RUSH** button on the survivor title screen.
+
+The ninth game, **Captain Laundry: Fold Stack**, is a falling-block puzzle where the blocks are folded laundry.
+Play it at https://captainlaundry.github.io/captain-laundry/fold-stack/ or with the **FOLD STACK** button on the survivor title screen.
+
+The tenth game, **Captain Laundry's Laundromat**, is a time-management game about running a busy laundromat.
+Play it at https://captainlaundry.github.io/captain-laundry/laundromat/ or with the **LAUNDROMAT** button on the survivor title screen.
+
+The eleventh game, **Sock Match**, is a match-3 puzzle about pairing up socks.
+Play it at https://captainlaundry.github.io/captain-laundry/sock-match/ or with the **SOCK MATCH** button on the survivor title screen.
+
 **Character design:** the standing character rules for every Captain Laundry game, including the signature looks of Captain Laundry and Ironing Girl, are in [DESIGN.md](DESIGN.md). Read them before adding or redrawing a character.
 
 ## Controls
@@ -213,6 +225,102 @@ The game lives in `suds-kart/` (`suds-kart/index.html` and `suds-kart/src/`). It
 The racers are modelled in code from 3D primitives and pre-rendered into turntable sprites with the quest's shaded painter. The tracks, music and sound effects are original and generated in code too.
 Add `?track=1`–`4` (and optionally `&mode=cup` or `&mode=trial`) to start a race straight away, `?racer=captain`, `ironing-girl`, `sock-bandit`, `lint-golem`, `detergent-demon` or `stain-queen` to pick a racer, and `?touch` to force the on-screen controls.
 With `?debug`, `I` cycles items, `L` skips a lap, `F` jumps to the finish, `B` boosts, `K` spins you out and `O` toggles auto-drive. `?auto` turns on auto-drive from the start.
+
+## Fold Rush
+
+Ironing Girl runs the folding station at the Suds City laundromat. Four dryers push clean laundry down four conveyor belts toward the edge.
+Catch every piece before it falls, fold it with a quick combo, and toss it onto the customer stack with the matching colour tag.
+
+![Fold Rush](screenshots/fold-rush.png)
+
+| | Keyboard | Mouse | Gamepad | Phone / tablet |
+|---|---|---|---|---|
+| Jump between tables | Up / Down or W / S | Click a table | D-pad / left stick | Tap a table, or the arrow buttons |
+| Run along a table | Left / Right or A / D | Click where to run | D-pad / left stick | Tap where to run |
+| Fold (combo shown over her head) | Arrow keys or WASD | Drag in the combo directions | D-pad | Swipe anywhere, or the arrow buttons |
+| Toss onto this table's stack | Space, Z, X or J | Click a stack | A / B / X / Y | TOSS button, or tap a stack |
+| Pause / mute | Esc or P / M (the game also pauses when the tab is hidden) | | Start | PAUSE / SOUND buttons |
+
+- **Laundry:** towels (2-move fold), shirts and pants (3 moves), and the fitted sheet boss (6 moves against a timer, worth 1000). Laundry that reaches the end of a belt falls off and costs a life.
+- **Orders:** each table has a customer with a colour tag (B, G, Y or W) and an order size. Every item carries a tag. Tossing onto the wrong stack is a complaint, and 3 complaints cost a life. Finished orders pay a bonus.
+- **Hazards:** lone socks go into your 3-slot sock pouch and pair up automatically with their match (a 4th unmatched sock is a pile-up complaint). The red shirt has to be tossed into the reject hamper; if it falls off a belt it lands in the whites and turns the white order pink.
+- **Power-ups:** Spin Cycle (every belt slows down for 8 seconds), Fresh Scent (double points for 10 seconds) and Pickup Van (ships every stack at once with a bonus).
+- **Waves:** belts get faster, the colour mix gets harder and orders get bigger every wave. Between waves the delivery van drives by with your accuracy, tips (better accuracy means bigger tips, plus a bonus for a wave with no drops) and a tip of the day.
+- The high score saves to the browser.
+
+The game lives in `fold-rush/` (`fold-rush/index.html` and `fold-rush/src/`). Ironing Girl's 2D sprite set (`fold-rush/src/partner.ts`), the belts, dryers, garments, customers and van are painted in code with the quest's shaded painter, and the music and sound effects are original and synthesized with WebAudio (`src/chip.ts`).
+Add `?wave=N` to start at a wave, `?touch` to force the on-screen controls and `?auto` to turn on a simple autoplayer.
+With `?debug`, `N` ends the wave, `G` toggles god mode, `K` loses a life, `O` toggles the autoplayer, `1` / `2` / `3` drop a Spin Cycle, Fresh Scent or Pickup Van, `R` drops a red shirt, `B` a fitted sheet and `C` a lone sock.
+
+## Fold Stack
+
+Folded laundry tumbles into a wicker basket. Fit the garments together so every row is full: a full row gets cinched into a laundry bag and flies off to the Curbside Laundries delivery van.
+Captain Laundry and Ironing Girl cheer you on from either side of the basket.
+
+![Fold Stack](screenshots/fold-stack.png)
+
+| | Keyboard | Mouse | Gamepad | Phone / tablet |
+|---|---|---|---|---|
+| Move | Left / Right or A / D (hold to slide) | Drag sideways on the basket | D-pad / left stick | Drag sideways, or the arrow buttons |
+| Rotate | Up, W or X (clockwise), Z (counter-clockwise) | Click | A / Y (clockwise), B / X (counter-clockwise) | Tap, or the ROT / CCW buttons |
+| Soft drop | Down or S | Drag down | D-pad down | Drag down, or the down arrow |
+| Hard drop | Space | Flick down | D-pad up | Flick down, or the DROP arrow |
+| Hold a piece | C or Shift | Click the HOLD box, or flick up | LB / RB | HOLD button, tap the HOLD box, or flick up |
+| Pause / mute | Esc or P / M (the game also pauses when the tab is hidden) | Pause button (top right) | Start | PAUSE / SOUND buttons |
+
+- **Pieces:** seven folded garments, each its own shape and fabric: a towel (2x2 square), jeans (a long bar), a T-shirt (T), green and pink socks (the two zig-zags), a hoodie and a sweater (the two L shapes). Pieces come from a shuffled bag, so you see each garment once every seven pieces.
+- **Help:** a ghost outline shows where the piece will land, the NEXT box shows the next three pieces, and HOLD stores one piece for later (once per piece). Pieces can slide and turn for a moment after they touch down, and rotations kick off walls and the stack.
+- **Scoring:** 1 to 4 rows at once are a Single, Double or Triple Bag and a **Full Load** (100 / 300 / 500 / 800 points, times the level). Back-to-back Full Loads score half again, chained clears add a combo bonus, emptying the basket is worth a Spotless bonus, and soft and hard drops add 1 and 2 points per row.
+- **Levels:** every 10 rows is a new level, and the laundry falls faster. Pick a start level from 1 to 15 on the title screen. The music speeds up as you go.
+- The top 5 scores save to the browser (HIGH SCORES on the title screen).
+
+The game lives in `fold-stack/` (`fold-stack/index.html` and `fold-stack/src/`). The garment fabrics, basket, bags and van are painted in code with the quest's shaded painter, the two characters come from `quest/src/hero.ts` and `fold-rush/src/partner.ts`, and the music and sound effects are original and synthesized with WebAudio (`src/chip.ts`).
+Add `?level=N` to start straight away at a level, `?touch` to force the on-screen controls and `?auto` to turn on a simple autoplayer.
+With `?debug`, `L` adds 10 rows (one level), `K` ends the game, `N` empties the basket, `G` adds four rows of junk and `1` to `7` swap the falling piece.
+
+## Captain Laundry's Laundromat
+
+Captain Laundry runs the Curbside Laundries laundromat for ten days before its grand reopening. Customers line up with dirty laundry: take each load, wash it, dry it, fold it and hand the bag back before their patience runs out.
+
+![Captain Laundry's Laundromat](screenshots/laundromat.png)
+
+| | Mouse | Phone / tablet | Keyboard | Gamepad |
+|---|---|---|---|---|
+| Send Captain Laundry to a customer, machine, table or the van | Click it | Tap it | Arrow keys / WASD to pick, Space, Enter, Z or X to go | D-pad / left stick to pick, A to go |
+| Pause / mute | Pause button (top right) | PAUSE / SOUND buttons | Esc or P / M (the game also pauses when the tab is hidden) | Start |
+
+- **The loop:** tap a customer in line to take their basket, tap a free washer to load it, tap the washer again when it is done and then a free dryer, then a folding table to fold the load. Tap the folded bag and then its owner in the waiting chairs to get paid. Each load carries its owner's colour tag.
+- **Planning:** Captain Laundry carries two loads at once and does up to five tapped jobs in order (numbered markers show the queue). Doing the same job twice or more in a row earns a chain bonus.
+- **Customers:** hearts show patience. It drains while they wait in line and more slowly once they are seated, and when it runs out they walk out. Happier customers tip more. Hurried customers in suits tip big but have little patience, grannies are patient, and once you own the van some customers order delivery (bring their bag to the van before its timer runs out).
+- **Days:** each day runs from 9 AM to 6 PM with more customers than the day before and a money goal (1 star), plus 2- and 3-star targets. Miss the goal and you replay the day.
+- **Upgrades:** spend your earnings between days in the upgrade shop: extra washers, dryers and folding tables, turbo washers, hot dryers, running shoes, a coffee bar (more patience), the delivery van, and hiring Ironing Girl, who folds every load put on a table.
+- Progress (day, cash, upgrades and stars) saves to the browser, and CONTINUE on the title screen picks up where you left off.
+
+The game lives in `laundromat/` (`laundromat/index.html` and `laundromat/src/`). The machines, tables, baskets, bags and shop floor are painted in code with the quest's shaded painter, Captain Laundry and Ironing Girl reuse `quest/src/hero.ts` and `fold-rush/src/partner.ts`, the customers reuse the quest's villager painter, and the van comes from Fold Stack. The music and sound effects are original and synthesized with WebAudio (`src/chip.ts`).
+Add `?day=N` to jump straight to a day (with your saved upgrades), `?touch` to force the on-screen buttons and `?auto` to turn on a simple autoplayer.
+With `?debug`, `N` ends the day with a pass, `F` toggles 4x speed, `C` adds $500 and `U` buys every upgrade (from the next day).
+
+## Sock Match
+
+The dryer ate the pairs again. Swap neighbouring socks to line up three or more of the same design, set off cascades, pair up the lone socks and clean out the lint across 18 levels. Ironing Girl cheers you on from the top of the board and Captain Laundry from the bottom.
+
+![Sock Match](screenshots/sock-match.png)
+
+| | Mouse | Phone / tablet | Keyboard | Gamepad |
+|---|---|---|---|---|
+| Swap two socks | Drag a sock onto its neighbour, or click one and then a neighbour | Swipe a sock, or tap one and then a neighbour | Arrow keys / WASD move the cursor, Space, Enter, Z or X picks a sock, then an arrow swaps it | D-pad / left stick and A |
+| Pause / mute | Pause button (bottom left) | PAUSE / SOUND buttons | Esc or P / M (the game also pauses when the tab is hidden) | Start |
+
+- **Socks:** six original designs (red stripe, blue dot, green argyle, sunny yellow, purple zigzag and white sporty). A swap only counts if it makes a match; otherwise the socks swap back.
+- **Cascades:** socks fall to fill the gaps, and every chain reaction multiplies the points (FRESH!, SQUEAKY CLEAN!, SPOTLESS!, SUDS-TASTIC!). The board shuffles itself if no move is left, and a hint wiggles two socks if you stop for a few seconds.
+- **Specials:** line up 4 for a spin sock (clears its row or column), make an L or T for a suds bomb (clears a 3x3 area), and line up 5 for a washer, which washes away every sock of the colour you swap it with. Swap two specials together for bigger combos: two lines make a cross, a line and a bomb clear three rows and three columns, two bombs clear 5x5, a washer turns every sock of a colour into the special you swap it with, and two washers clear the whole board.
+- **Lone socks:** odd socks with a patch on them sit on the board and cannot be moved. Make a match of the same colour right next to one to pair it up (or catch it in a special's blast). In later levels more lone socks tumble in from the top.
+- **Lint:** fuzzy lint sits under some socks. Clear a sock on top of it to clean it; thick lint takes two clears.
+- **Levels:** each level has a move limit and goals (a score, a number of socks of one design, lone socks to pair or lint to clean). Moves left over when you finish pay a bonus, and your score earns up to 3 stars. Stars, unlocked levels and your best score on each level (the high score) save to the browser.
+
+The game lives in `sock-match/` (`sock-match/index.html` and `sock-match/src/`). The socks, washer, lint and bubbles are painted in code with the quest's shaded painter, Captain Laundry and Ironing Girl reuse `quest/src/hero.ts` and `fold-rush/src/partner.ts`, and the board logic (matching, specials and shuffles) is in `sock-match/src/board.ts` with the levels in `sock-match/src/levels.ts`. The music and sound effects are original and synthesized with WebAudio (`src/chip.ts`).
+Add `?level=N` to jump straight to a level, `?touch` to force the on-screen buttons and `?auto` to turn on an autoplayer.
+With `?debug`, `Y` completes the level's goals, `L` runs out of moves, `H` shuffles the board and `1` to `4` turn the sock under the keyboard cursor into a row, column, bomb or washer special.
 
 ## Development
 
