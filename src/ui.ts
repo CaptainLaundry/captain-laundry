@@ -213,8 +213,14 @@ export class UI {
       sound.play('select');
       location.href = './laundromat/';
     });
+    const sock = h('button', 'btn', 'SOCK MATCH');
+    sock.title = 'Captain Laundry: Sock Match, a sock-pairing puzzle';
+    sock.addEventListener('click', () => {
+      sound.play('select');
+      location.href = './sock-match/';
+    });
     const row = h('div', 'row');
-    row.append(evo, quest, tower, run, spin, wash, kart, fold, stack, mat, this.muteButton());
+    row.append(evo, quest, tower, run, spin, wash, kart, fold, stack, mat, sock, this.muteButton());
     const how = h(
       'p',
       'how',
