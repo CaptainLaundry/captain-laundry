@@ -22,6 +22,8 @@ export default defineConfig({
         kart: resolve(__dirname, 'suds-kart/index.html'),
         fold: resolve(__dirname, 'fold-rush/index.html'),
       stack: resolve(__dirname, 'fold-stack/index.html'),
+      laundromat: resolve(__dirname, 'laundromat/index.html'),
+      sock: resolve(__dirname, 'sock-match/index.html'),
       },
     },
   },

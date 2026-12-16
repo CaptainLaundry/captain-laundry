@@ -125,7 +125,7 @@ function bag(f: number): HTMLCanvasElement {
   });
 }
 
-function van(f: number): HTMLCanvasElement {
+export function van(f: number): HTMLCanvasElement {
   return P(56, 30, (p) => {
     p.shape(cyl(1, 2, 42, 24, 3, 0.3, -0.1), R.navy);
     p.shape(poly([[40, 7], [48, 9], [55, 17], [55, 24], [40, 24]], (x, y) => 0.6 - y * 0.01), R.navy);
