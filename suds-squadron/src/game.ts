@@ -1204,6 +1204,9 @@ export class Game {
     const [x, y] = this.bossPos(b, cx, cy);
     if ((s.x - x) ** 2 + (s.y - y) ** 2 < (cr + 3) ** 2) {
       if (!fighting || b.turrets.some((t) => !t.dead)) {
+        // A shielded core must not shadow a turret mounted behind it, so shots lined up under a live
+        // turret fly on through the shield.
+        if (this.underLiveTurret(b, s)) return false;
         sound.play('tink');
         return true;
       }
@@ -1216,16 +1219,19 @@ export class Game {
     const [ew, eh] = b.art.body;
     if (((s.x - b.x) / ew) ** 2 + ((s.y - b.y) / eh) ** 2 < 1) {
       // Shots lined up under a live turret or the core fly on over the hull so every target stays reachable.
-      if (Math.abs(s.x - x) < cr + 3 && y < s.y) return false;
-      for (const t of b.turrets) {
-        if (t.dead) continue;
-        const [tx, ty] = this.bossPos(b, t.ox, t.oy);
-        if (Math.abs(s.x - tx) < 11 && ty < s.y) return false;
-      }
+      if ((Math.abs(s.x - x) < cr + 3 && y < s.y) || this.underLiveTurret(b, s)) return false;
       sound.play('tink');
       return true;
     }
     return false;
+  }
+
+  underLiveTurret(b: Boss, s: Shot): boolean {
+    return b.turrets.some((t) => {
+      if (t.dead) return false;
+      const [tx, ty] = this.bossPos(b, t.ox, t.oy);
+      return Math.abs(s.x - tx) < 11 && ty < s.y;
+    });
   }
 
   bossDown(b: Boss) {
