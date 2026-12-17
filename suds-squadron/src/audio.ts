@@ -1,5 +1,5 @@
 // Original Suds Squadron music and sound effects, synthesized with WebAudio, plus a looping
-// propeller hum for the Suds Fighter.
+// wind-rush hum for the flying heroes.
 import { _, Chip, COMMON_SFX, o } from '../../src/chip';
 
 const SONGS = {
@@ -154,15 +154,15 @@ export function engine(level: number) {
     const vol = c.createGain();
     vol.gain.value = 0;
     const lfo = c.createOscillator();
-    lfo.type = 'square';
-    lfo.frequency.value = 19;
+    lfo.type = 'sine';
+    lfo.frequency.value = 3.4;
     const lfoGain = c.createGain();
-    lfoGain.gain.value = 0.35;
+    lfoGain.gain.value = 0.25;
     lfo.connect(lfoGain);
     lfoGain.connect(amp.gain);
     const osc = [c.createOscillator(), c.createOscillator()];
     osc[0].type = 'sawtooth';
-    osc[1].type = 'square';
+    osc[1].type = 'triangle';
     osc[0].frequency.value = 62;
     osc[1].frequency.value = 93;
     const mix = c.createGain();

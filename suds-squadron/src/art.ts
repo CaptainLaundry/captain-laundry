@@ -1,10 +1,11 @@
-// Suds Squadron art, painted in code with the quest's shaded painter: Captain Laundry's twin-boom
-// Suds Fighter, Ironing Girl's steam-iron wingman planes (red hair, silver visor band, coral and
-// cyan livery, per DESIGN.md), the dirty-laundry air force, the six bosses, shots, pickups and
-// explosions. Planes are drawn from above, nose up for the heroes and nose down for the enemies.
+// Suds Squadron art, painted in code with the quest's shaded painter: the flying Captain Laundry and
+// Ironing Girl (see `heroes.ts`), the dirty-laundry air force, the six bosses, shots, pickups,
+// explosions and the HUD icons. The heroes fly upward in a superhero pose; the enemy planes are
+// drawn from above, nose down.
 import { box, canvas, ctx, cyl, cylH, INK, Painter, poly, R, Ramp, Shader, ShapeOpts, silhouette, sphere } from '../../quest/src/gfx';
 import { buildHero, HeroFrames } from '../../quest/src/hero';
-import { buildPartner, CORAL, CYAN, HAIR, PartnerFrames, STEAM } from '../../fold-rush/src/partner';
+import { buildPartner, CORAL, CYAN, PartnerFrames, STEAM } from '../../fold-rush/src/partner';
+import { buildFlyers, FlyerSet, paintFlyer } from './heroes';
 import type { BossKind } from './stages';
 
 export const STAIN: Ramp = ['#1c1108', '#352010', '#55361a', '#775024', '#9c6c33', '#c2934f', '#e2bd7c'];
@@ -49,15 +50,6 @@ class RotPainter {
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
-/** Darker streaks that follow the hair flow, as on Ironing Girl's walking sprite. */
-function strands(f: Shader): Shader {
-  return (x, y) => {
-    const v = f(x, y);
-    if (v === null) return null;
-    return v - (Math.sin(x * 2.1 + y * 0.5) > 0.7 ? 0.15 : 0);
-  };
-}
-
 function addProps(src: HTMLCanvasElement, pts: [number, number][], f: number): HTMLCanvasElement {
   const c = canvas(src.width, src.height);
   const g = ctx(c);
@@ -72,151 +64,6 @@ function addProps(src: HTMLCanvasElement, pts: [number, number][], f: number): H
     }
   }
   return c;
-}
-
-// ---------------------------------------------------------------------------------------------
-// Captain Laundry's Suds Fighter: twin booms with red cowls, navy wings with red tips, a silver
-// nacelle with a washer-porthole nose and a bubble canopy showing his chrome helmet and red cape.
-// ---------------------------------------------------------------------------------------------
-export const FW = 34;
-export const FH = 30;
-
-function paintFighter(bank: number, under: boolean): { img: HTMLCanvasElement; props: [number, number][] } {
-  const p = new Painter(FW, FH);
-  const cx = 17 + bank * 0.45;
-  const foreL = Math.max(0, -bank),
-    foreR = Math.max(0, bank);
-  const bL = cx - 7 + foreL * 0.9,
-    bR = cx + 7 - foreR * 0.9;
-  const sh = under ? -1 : 0;
-  p.shape(cylH(bL - 1.5, 23.5, bR + 1.5, 26.5, 1.5), R.navy, { shift: sh });
-  const wing = (side: -1 | 1, fore: number) => {
-    const span = 15.5 - fore * 2.6;
-    const tip = cx + side * span;
-    const id = p.shape(
-      poly(
-        [
-          [cx, 11.4],
-          [tip - side * 2.6, 12],
-          [tip, 13.8],
-          [tip - side * 0.8, 16.6],
-          [cx, 17.6],
-        ],
-        (x, y) => 0.8 - (y - 11.4) * 0.07 - Math.abs(x - cx) * 0.006,
-      ),
-      R.navy,
-      { shift: sh - (fore > 0 ? 1 : 0) },
-    );
-    const a = tip - side * 3.2;
-    p.shape(box(Math.min(tip, a), 11, Math.max(tip, a), 18, (_x, y) => 0.75 - (y - 11) * 0.06), R.red, { clip: id, edge: false, shift: sh });
-  };
-  wing(-1, foreL);
-  wing(1, foreR);
-  for (const [bx, fore] of [
-    [bL, foreL],
-    [bR, foreR],
-  ]) {
-    p.shape(cyl(bx - 2, 6, bx + 2, 26, 2), R.silver, { shift: sh - (fore > 0 ? 1 : 0) });
-    p.shape(cyl(bx - 2.4, 4.4, bx + 2.4, 10.5, 2.2), R.red, { shift: sh });
-    p.shape(box(bx - 0.6, 22, bx + 0.6, 28.6, 0.65), R.red, { shift: sh });
-  }
-  const nac = p.shape(cyl(cx - 3.2, 3.4, cx + 3.2, 22, 3), R.silver, { shift: sh });
-  if (!under) {
-    p.shape(box(cx - 3.2, 19, cx + 3.2, 20.4, 0.7), R.gold, { clip: nac, edge: false });
-    p.shape(box(cx - 1.2, 15.4, cx + 1.2, 19, (_x, y) => 0.78 - (y - 15.4) * 0.06), R.red, { clip: nac, edge: false });
-    p.shape(sphere(cx, 6.2, 2.8, 2.8, 0.3), R.silver);
-    p.shape(sphere(cx, 6.2, 1.8, 1.8, 0.55), GLASS, { edge: false });
-    p.shape(sphere(cx, 12.2, 2.5, 3.4, 0.45), GLASS);
-    p.shape(sphere(cx, 12.6, 1.7, 1.8, 0.3), R.silver, { edge: false });
-  } else {
-    p.shape(box(cx - 3.2, 9, cx + 3.2, 10.6, 0.6), R.gold, { clip: nac, edge: false });
-    p.shape(sphere(cx, 15, 1.8, 1.8, 0.45), CYAN, { clip: nac });
-  }
-  return {
-    img: p.render(),
-    props: [
-      [bL, 3],
-      [bR, 3],
-    ],
-  };
-}
-
-// ---------------------------------------------------------------------------------------------
-// Ironing Girl's Steam-Iron Wingman: a pointed silver soleplate, a coral shell with a cyan centre
-// stripe, a silver iron handle at the tail and an open cockpit so her red hair, silver visor band
-// and ponytail read at sprite size.
-// ---------------------------------------------------------------------------------------------
-export const WW = 26;
-export const WH = 24;
-
-function paintWingman(bank: number, under: boolean): HTMLCanvasElement {
-  const p = new Painter(WW, WH);
-  const cx = 13 + bank * 0.4;
-  const sh = under ? -1 : 0;
-  const wing = (side: -1 | 1, fore: number) => {
-    const span = 12 - fore * 2.4;
-    const tip = cx + side * span;
-    const id = p.shape(
-      poly(
-        [
-          [cx, 10.4],
-          [tip - side * 2, 11.4],
-          [tip, 13],
-          [tip - side * 0.5, 15.6],
-          [cx, 16.6],
-        ],
-        (x, y) => 0.82 - (y - 10.4) * 0.07 - Math.abs(x - cx) * 0.008,
-      ),
-      CORAL,
-      { shift: sh - (fore > 0 ? 1 : 0) },
-    );
-    const a = tip - side * 2.8;
-    p.shape(box(Math.min(tip, a), 10, Math.max(tip, a), 17, 0.75), CYAN, { clip: id, edge: false, shift: sh });
-  };
-  wing(-1, Math.max(0, -bank));
-  wing(1, Math.max(0, bank));
-  p.shape(
-    poly(
-      [
-        [cx, 0.6],
-        [cx + 5.6, 9.5],
-        [cx + 6.2, 19.6],
-        [cx - 6.2, 19.6],
-        [cx - 5.6, 9.5],
-      ],
-      (x, y) => 0.86 - y * 0.012 - (x - cx + 3) * 0.025,
-    ),
-    R.silver,
-    { shift: sh },
-  );
-  const shell = p.shape(
-    poly(
-      [
-        [cx, 2.2],
-        [cx + 4.8, 9.8],
-        [cx + 5.3, 18.8],
-        [cx - 5.3, 18.8],
-        [cx - 4.8, 9.8],
-      ],
-      (x, y) => 0.8 - (y - 3) * 0.018 - (x - cx) * 0.03,
-    ),
-    CORAL,
-    { shift: sh },
-  );
-  p.shape(box(cx - 0.8, 3.4, cx + 0.8, 18, 0.72), CYAN, { clip: shell, edge: false });
-  p.shape(cyl(cx - 3.2, 17.4, cx + 3.2, 22.6, 2), R.silver, { shift: sh });
-  p.shape(box(cx - 1.6, 19.2, cx + 1.6, 20.6, 0.05), R.silver, { edge: false });
-  if (!under) {
-    p.shape(sphere(cx, 11.2, 3.8, 4, 0.2), CYAN, { edge: false, shift: -3 });
-    p.shape(strands(sphere(cx - bank * 0.5, 15.8, 1.7, 3.2, 0.45)), HAIR, { shift: 1 });
-    p.shape(strands(sphere(cx - bank * 0.9, 18.6, 1.2, 1.6, 0.45)), HAIR);
-    const hair = p.shape(strands(sphere(cx, 11.2, 3.3, 3.3, 0.5)), HAIR, { shift: 1, edge: HAIR[1] });
-    p.shape(box(cx - 3.4, 8.8, cx + 3.4, 9.7, (x) => 0.6 + 0.35 * (1 - Math.abs(x - cx + 1) / 3)), R.silver, { clip: hair, edge: false });
-    p.px(cx, 8.4, R.gold[3]);
-    p.px(cx, 9.1, '#4fdae6');
-    p.shape(box(cx - 1.8, 6.4, cx + 1.8, 7.3, 0.85), GLASS, { edge: false });
-  }
-  return p.render();
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -586,16 +433,28 @@ function cloud(seed: number): HTMLCanvasElement {
   return p.render(false);
 }
 
+/** HUD life icon: a tiny Captain Laundry in his flying pose. */
 function lifeIcon(): HTMLCanvasElement {
-  const p = new Painter(13, 11);
-  p.shape(box(0.5, 4, 12.5, 6.5, (_x, y) => 0.8 - (y - 4) * 0.12), R.navy);
-  for (const bx of [3.5, 9.5]) {
-    p.shape(cyl(bx - 1, 2, bx + 1, 10, 1), R.silver);
-    p.shape(cyl(bx - 1.2, 1, bx + 1.2, 3.5, 1), R.red);
-  }
-  p.shape(cyl(5, 0.5, 8, 9, 1.5), R.silver);
-  p.shape(sphere(6.5, 4.5, 1, 1.4, 0.5), GLASS, { edge: false });
-  return p.render();
+  return paintFlyer('cl', { rot: 0, flap: 0, spin: null }, 13, 11, 0.37);
+}
+
+/** Soap bubbles for the Spin Cycle Roll swirl: hollow rings with a bright glint, [small, medium, large]. */
+function swirlBubbles(): HTMLCanvasElement[] {
+  return [3, 5, 7].map((n) => {
+    const c = canvas(n, n);
+    const g = ctx(c);
+    const r = n / 2;
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
+        const d = Math.hypot(x + 0.5 - r, y + 0.5 - r);
+        if (d > r + 0.1) continue;
+        g.fillStyle = d > r - 1.1 ? '#e8fbff' : 'rgba(166,230,242,0.3)';
+        g.fillRect(x, y, 1, 1);
+      }
+    g.fillStyle = '#ffffff';
+    g.fillRect(Math.max(1, Math.round(r - 1.5)), Math.max(1, Math.round(r - 1.5)), 1, 1);
+    return c;
+  });
 }
 
 /** A looping arrow: the Spin Cycle Roll. */
@@ -688,12 +547,11 @@ function portrait(src: HTMLCanvasElement, size: number, sx = 6, sy = 0, sw = 20)
 }
 
 export interface Art {
-  /** [bank -2..2][prop frame] */
-  fighter: HTMLCanvasElement[][];
-  fighterUnder: HTMLCanvasElement[];
-  /** [bank -2..2] */
-  wing: HTMLCanvasElement[];
-  wingUnder: HTMLCanvasElement;
+  /** Captain Laundry flying: [bank -2..2][cape frame], plus the roll frames. */
+  cl: FlyerSet;
+  /** Ironing Girl flying, in the wingman scale. */
+  ig: FlyerSet;
+  swirl: HTMLCanvasElement[];
   enemy: Record<EnemyKind, HTMLCanvasElement[]>;
   cruiser: HTMLCanvasElement;
   turret: HTMLCanvasElement;
@@ -719,12 +577,7 @@ export interface Art {
 }
 
 export function buildArt(): Art {
-  const fighter: HTMLCanvasElement[][] = [];
-  for (let b = -2; b <= 2; b++) {
-    const f = paintFighter(b, false);
-    fighter.push([addProps(f.img, f.props, 0), addProps(f.img, f.props, 1)]);
-  }
-  const fu = paintFighter(0, true);
+  const flyers = buildFlyers();
   const hero = buildHero();
   const partner = buildPartner();
   const igBadge = portrait(partner.idle.down[0], 12);
@@ -733,10 +586,9 @@ export function buildArt(): Art {
   const whites = new Map<HTMLCanvasElement, HTMLCanvasElement>();
   const off = silhouette(igBadge, '#3a4470');
   return {
-    fighter,
-    fighterUnder: [addProps(fu.img, fu.props, 0), addProps(fu.img, fu.props, 1)],
-    wing: [-2, -1, 0, 1, 2].map((b) => paintWingman(b, false)),
-    wingUnder: paintWingman(0, true),
+    cl: flyers.cl,
+    ig: flyers.ig,
+    swirl: swirlBubbles(),
     enemy: {
       stain: rotations(stainFighter),
       cling: rotations((rp) => clingFighter(rp, false)),

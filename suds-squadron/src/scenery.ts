@@ -1,6 +1,6 @@
 // Suds Squadron scenery: tileable soapy seas, laundromat islands, the Curbside Laundries detergent
 // carrier the squadron launches from and lands on, and drifting clouds. Everything scrolls south
-// while the planes fly north.
+// while the heroes fly north.
 import { box, canvas, ctx, cyl, drawText, noise2, Painter, poly, R, Ramp, rng, sphere } from '../../quest/src/gfx';
 import { CORAL, CYAN } from '../../fold-rush/src/partner';
 import { GLASS } from './art';
@@ -193,7 +193,7 @@ function island(theme: IsleTheme, sea: Ramp, seed: number): HTMLCanvasElement {
   return p.render(false);
 }
 
-/** The Curbside Laundries detergent carrier, bow up. The parked plane sits at `DECK_SPOT`. */
+/** The Curbside Laundries detergent carrier, bow up. The heroes stand on the deck at `DECK_SPOT` before take-off and after landing. */
 export const CARRIER_W = 96;
 export const CARRIER_H = 300;
 export const DECK_SPOT = 214;

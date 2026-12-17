@@ -64,8 +64,8 @@ function boot() {
     },
   );
 
-  // Touch drags move the fighter relative to the finger (anywhere on screen, so the finger never
-  // covers the plane); a held mouse button pulls it toward the cursor. Short taps go to menus.
+  // Touch drags move Captain Laundry relative to the finger (anywhere on screen, so the finger never
+  // covers the hero); a held mouse button pulls it toward the cursor. Short taps go to menus.
   const toBuf = (x: number, y: number) => {
     const r = app.rect();
     return { x: ((x - r.x) / r.w) * W, y: ((y - r.y) / r.h) * H };

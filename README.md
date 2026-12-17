@@ -327,25 +327,25 @@ With `?debug`, `Y` completes the level's goals, `L` runs out of moves, `H` shuff
 
 ## Suds Squadron
 
-The Stain Armada is over the Soapy Sea. Captain Laundry takes off from the detergent carrier in his twin-boom suds fighter, blasts through six stages of stain fighters, static-cling interceptors and lint cruisers, takes down a multi-turret boss at the end of each one and lands back on the carrier. Shoot down a whole red squadron and Ironing Girl may join you in her steam-iron fighter.
+The Stain Armada is over the Soapy Sea. Captain Laundry leaps off the detergent carrier and flies up the screen in a classic superhero pose, fists first and cape rippling, blasts through six stages of stain fighters, static-cling interceptors and lint cruisers, takes down a multi-turret boss at the end of each one and lands back on the carrier. Shoot down a whole red squadron and Ironing Girl may join you, flying at your side with her red hair streaming.
 
 ![Suds Squadron](screenshots/suds-squadron.png)
 
 | | Keyboard | Mouse | Phone / tablet | Gamepad |
 |---|---|---|---|---|
-| Fly | Arrow keys / WASD | Hold the left button and the fighter flies to the pointer | Drag anywhere (the fighter follows your finger's movement) | D-pad / left stick |
+| Fly | Arrow keys / WASD | Hold the left button and Captain Laundry flies to the pointer | Drag anywhere (Captain Laundry follows your finger's movement) | D-pad / left stick |
 | Fire | Space, Z or J (auto-fire is on by default, switch it in the title menu) | Holding the left button fires | Always automatic | A / Y / right trigger |
 | Spin Cycle Roll | X, K, C or Shift | Right-click | ROLL button | B / X / bumpers / left trigger |
 | Pause / mute | Esc or P / M (the game also pauses when the tab is hidden) | | PAUSE / SOUND buttons | Start |
 
-- **Spin Cycle Roll:** a loop that makes you invincible for about a second. You get 3 rolls per stage (refilled at every takeoff) and can carry up to 5. Unused rolls pay a bonus at the end of the stage.
-- **Ironing Girl wingmen:** shoot down a whole red squadron and it drops a power-up bubble; her badge is the most likely one while you fly without wingmen. Each badge brings in one steam-iron fighter on your left or right flank (up to 2). They bank with you, fire steam beams and soak up one hit each before peeling off (she always bails out OK). Her portrait lights up in the HUD for every wingman you have, and they fly home with you to the next stage.
+- **Spin Cycle Roll:** a heroic corkscrew barrel roll, with a helix of suds spiralling round the spinning heroes (the front shows the face and logo, the back the cape and ponytail), that makes you invincible for about a second. You get 3 rolls per stage (refilled at every takeoff) and can carry up to 5. Unused rolls pay a bonus at the end of the stage.
+- **Ironing Girl wingmen:** shoot down a whole red squadron and it drops a power-up bubble; her badge is the most likely one while you fly without wingmen. Each badge brings in one flying Ironing Girl on your left or right flank (up to 2), drawn at the same smaller scale the wingman planes had. They lean with you, fire steam beams from their fists and soak up one hit each before tumbling away (she always shrugs it off: "SHE'S OK!"). Her portrait lights up in the HUD for every wingman you have, and they fly home with you to the next stage.
 - **Other pickups** (from red formations, and sometimes lint cruisers): Twin and then Quad Suds Shot, the Heavy Detergent Blaster (faster, harder-hitting shots, two levels), an Extra Spin Roll, a Bleach Burst that clears the screen, and a 1-UP. Getting hit drops your shot and blaster one level and costs you any wingmen.
 - **Enemies:** stain fighters, purple static-cling interceptors that sweep in from the sides, red squadrons, heavy lint cruisers with their own guns and, from stage 3, fighters that sneak up from behind (a red ! shows where).
 - **Bosses:** the Lint Leviathan, the Dreadnought Dryer, the Static Storm Zeppelin, the Hamper Hulk, the Bleach Bomber and the Mega-Stain Fortress. Each has destructible turrets that shield its core; knock them all out and then destroy the core.
 - **Stages:** Soapy Sea, Laundromat Isles, Static Straits, Hamper Harbor, Bleach Reef and Stain Storm. Each ends with the carrier landing and a tally: an accuracy bonus for the share of enemies you shot down, a no-miss bonus and the roll bonus. Extra lives come at 30,000, 80,000, 150,000, 250,000 and 400,000 points, and the high score saves to the browser.
 
-The game lives in `suds-squadron/` (`suds-squadron/index.html` and `suds-squadron/src/`). The fighters, enemies, bosses, islands, carrier and sea are painted in code with the quest's shaded painter (`suds-squadron/src/art.ts` and `suds-squadron/src/scenery.ts`), Captain Laundry and Ironing Girl reuse `quest/src/hero.ts` and `fold-rush/src/partner.ts` for the portraits and the carrier deck, and the stages and boss patterns are in `suds-squadron/src/stages.ts`. The music, sound effects and propeller drone are original and synthesized with WebAudio (`src/chip.ts`).
+The game lives in `suds-squadron/` (`suds-squadron/index.html` and `suds-squadron/src/`). The flying heroes (`suds-squadron/src/heroes.ts`), enemies, bosses, islands, carrier and sea are painted in code with the quest's shaded painter (`suds-squadron/src/art.ts` and `suds-squadron/src/scenery.ts`), Captain Laundry and Ironing Girl share their outfits with `quest/src/hero.ts` and `fold-rush/src/partner.ts`, which also supply the portraits and the sprites standing on the carrier deck, and the stages and boss patterns are in `suds-squadron/src/stages.ts`. The music, sound effects and wind-rush drone are original and synthesized with WebAudio (`src/chip.ts`).
 Add `?stage=N` to start on a stage, `?touch` to force the on-screen buttons and `?auto` to turn on an autoplayer.
 With `?debug`, in a stage `1` to `6` drop a wingman, spread shot, heavy blaster, roll, bleach burst or 1-UP pickup, `I` adds a wingman, `N` skips to the boss, `B` destroys the boss, `T` lands on the carrier, `G` toggles god mode, `L` takes a hit and `O` toggles the autoplayer.
 
