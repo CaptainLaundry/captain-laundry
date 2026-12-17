@@ -25,7 +25,7 @@ The hero of every game. A laundromat superhero in a washer-drum helmet.
 | Cape | Red, flowing behind | `R.red` |
 | Gloves, boots, shoulders | Silver | `R.silver` |
 | Suds Kart ride | Turbo Washer: a silver washer body with cyan trim, a glass porthole nose and drum wheels. Bubble exhaust. | `R.silver`, `CYAN` |
-| Suds Squadron plane | Twin-boom suds fighter: silver booms with red engine cowls, navy wings with red tips and a central nacelle with a washer-porthole nose. His silver helmet and red cape stripe show through the canopy. Soap-bubble cannons. | `R.silver`, `R.navy`, `R.red` |
+| Suds Squadron flight | Flies up the screen in the classic superhero pose: both fists stretched overhead and firing soap bubbles, silver helmet and yellow face between the arms, navy suit with the swirl logo and gold belt, silver boots trailing and the red cape rippling behind. He leans into turns and the Spin Cycle Roll is a corkscrew barrel roll that shows the face, the side and the cape in turn. | `R.silver`, `R.navy`, `R.red`, `R.yellow`, `R.gold` |
 
 ## Ironing Girl
 
@@ -42,7 +42,7 @@ Her 2D walking sprite set (front, back, side, carry, fold, toss) is in `fold-rus
 | Cape | White steam cape | `STEAM` |
 | HUD colour | `#ff7a64` (dark partner `#86202a`) | — |
 | Suds Kart ride | Steam-Iron Racer: a pointed silver soleplate, a coral shell with a cyan centre stripe and a silver iron handle at the back. Steam exhaust. | `R.silver`, `CORAL`, `CYAN` |
-| Suds Squadron plane | Steam-Iron Wingman: the same soleplate, shell and handle with coral-tipped wings. Her red hair, silver band and ponytail show in an open cockpit lined in dark cyan so the hair pops. Steam-beam guns. | `R.silver`, `CORAL`, `CYAN`, `HAIR` |
+| Suds Squadron flight | Flying wingman: the same pose as Captain Laundry at the wingman scale (26x24 against his 34x30). Coral suit with cyan gloves, boots and belt, the steam-iron emblem, the silver visor band with its gold crest, and a white steam cape. Her red hair streams back past her shoulders over the white cape so it pops. Steam beams from her fists. | `CORAL`, `CYAN`, `STEAM`, `HAIR`, `R.silver` |
 
 ## Checklist for new or updated characters
 

@@ -1,10 +1,12 @@
-// Captain Laundry: Suds Squadron. A vertical-scrolling arcade shooter: launch from the detergent
-// carrier, blast the dirty-laundry air force out of the sky with soap bubbles, loop out of trouble
-// with the Spin Cycle Roll, pick up Ironing Girl as a wingman and take down the boss at the end of
-// each of the six stages, then land back on the carrier for the stage tally.
+// Captain Laundry: Suds Squadron. A vertical-scrolling arcade shooter: Captain Laundry leaps off the
+// detergent carrier and flies up the screen, blasting the dirty-laundry air force out of the sky with
+// soap bubbles from his fists, corkscrews out of trouble with the Spin Cycle Roll, picks up Ironing
+// Girl as a flying wingman and takes down the boss at the end of each of the six stages, then lands
+// back on the carrier for the stage tally.
 import { canvas, ctx, drawText, INK } from '../../quest/src/gfx';
 import { frame } from '../../quest/src/hud';
 import { logo } from '../../quest/src/mock';
+import { FLAPS, ROLL_FRAMES } from './heroes';
 import type { Art, BossArt, EnemyKind, PickKind } from './art';
 import { engine, sound, Track } from './audio';
 import type { Input } from './input';
@@ -19,6 +21,7 @@ const HI_KEY = 'clss-hi';
 const AUTO_KEY = 'clss-autofire';
 const SPEED = 125;
 const ROLL_T = 1.05;
+const ROLL_TURNS = 2;
 const ROLLS = 3;
 const MAX_ROLLS = 5;
 const START_LIVES = 3;
@@ -212,6 +215,10 @@ export class Game {
   spread = 0;
   heavy = 0;
   fireCD = 0;
+  muzzle = 0;
+  powerT = 0;
+  launched = false;
+  trailT = 0;
   wings: Wing[] = [];
   pendingWings = 0;
   // world
@@ -361,6 +368,7 @@ export class Game {
     this.px = W / 2;
     this.py = START_Y;
     this.alt = 0;
+    this.launched = false;
     this.bank = this.vxS = 0;
     this.wings = [];
     this.scenery.carrierY = START_Y - DECK_SPOT;
@@ -565,6 +573,8 @@ export class Game {
   tickFx(dt: number) {
     if (this.shake > 0) this.shake -= dt;
     if (this.bleachT > 0) this.bleachT -= dt;
+    if (this.muzzle > 0) this.muzzle -= dt;
+    if (this.powerT > 0) this.powerT -= dt;
     for (const b of this.booms) b.t += dt;
     this.booms = this.booms.filter((b) => b.t < 0.5);
     for (const b of this.bubbles) {
@@ -591,6 +601,11 @@ export class Game {
       this.alt = clamp((s.carrierY + DECK_BOW - this.py + 6) / 46, 0, 1);
       if (s.carrierY > H) s.carrierY = null;
     } else this.alt = Math.min(1, this.alt + dt);
+    if (!this.launched && this.alt > 0.05) {
+      this.launched = true;
+      this.suds(this.px, this.py + 14, 16);
+      for (const gw of this.ghostWings()) this.suds(gw.x, gw.y + 14, 8);
+    }
     if (this.input.pressed('pause')) this.pause();
     if (this.modeT > 3.3 && this.alt >= 1) {
       this.setMode('play');
@@ -616,7 +631,10 @@ export class Game {
       this.alt = 1 - k;
       this.px += (W / 2 - this.px) * Math.min(1, dt * 6);
       this.py += (cy - this.py) * Math.min(1, dt * 4);
-      if (was > 0 && this.alt <= 0) sound.play('land');
+      if (was > 0 && this.alt <= 0) {
+        sound.play('land');
+        this.suds(this.px, this.py + 14, 14);
+      }
     }
     this.bankTowards(0, dt);
     if (this.input.pressed('pause')) this.pause();
@@ -731,12 +749,22 @@ export class Game {
     this.vxS += ((this.px - ox) / dt - this.vxS) * Math.min(1, dt * 12);
     this.bankTowards(clamp(this.vxS / 65, -2, 2), dt);
     if (this.input.pressed('roll')) this.roll();
+    this.trail(dt);
     this.fireCD -= dt;
     const firing = this.autoFire || this.touch || this.auto || this.input.held('fire') || this.mouse !== null || this.touchHeld;
     if (firing && !this.rolling && this.fireCD <= 0 && this.enterT <= 0) {
       this.fireCD = [0.11, 0.09, 0.075][this.heavy];
       this.shoot();
+      this.muzzle = 0.05;
     }
+  }
+
+  /** A little suds trail streams from the hero's boots. */
+  trail(dt: number) {
+    this.trailT -= dt;
+    if (this.trailT > 0 || this.enterT > 0) return;
+    this.trailT = this.rolling ? 0.03 : 0.08;
+    this.bubble(this.px + rand(-3, 3), this.py + 12 * (0.8 + 0.2 * this.alt), Math.random() < 0.5 ? '#ffffff' : '#a6e6f2', rand(-6, 6), rand(20, 40), 0.4);
   }
 
   roll() {
@@ -744,7 +772,10 @@ export class Game {
     this.rollT = 0;
     this.rolls--;
     sound.play('roll');
-    for (let i = 0; i < 10; i++) this.bubble(this.px + rand(-14, 14), this.py + rand(-6, 10), '#e8fbff', rand(-30, 30), rand(10, 60));
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      this.bubble(this.px + Math.cos(a) * 8, this.py + Math.sin(a) * 12, i % 2 ? '#e8fbff' : '#a6e6f2', Math.cos(a) * 46, Math.sin(a) * 46, 0.5);
+    }
   }
 
   respawn() {
@@ -782,7 +813,8 @@ export class Game {
     if (active.length >= 2) return false;
     const side: -1 | 1 = active.some((w) => w.side === -1) ? 1 : -1;
     this.wings = this.wings.filter((w) => !(w.side === side && w.state === 'leave'));
-    this.wings.push({ side, x: this.px + side * 70, y: H + 30, vx: 0, bank: 0, state: 'join', t: 0, fireT: 0.4, puffT: 0 });
+    if (rejoin) this.wings.push({ side, x: clamp(this.px + side * 26, 6, W - 6), y: this.py + 5, vx: 0, bank: 0, state: 'fly', t: 1.2, fireT: 0.4, puffT: 0 });
+    else this.wings.push({ side, x: this.px + side * 70, y: H + 30, vx: 0, bank: 0, state: 'join', t: 0, fireT: 0.4, puffT: 0 });
     if (!rejoin) {
       this.say('IRONING GIRL', side < 0 ? 'ON YOUR LEFT FLANK!' : 'ON YOUR RIGHT FLANK!', '#ff7a64', true);
       sound.play('wingman');
@@ -830,7 +862,7 @@ export class Game {
         w.puffT -= dt;
         if (w.puffT <= 0) {
           w.puffT = 0.09;
-          this.bubble(w.x + rand(-2, 2), w.y + 11, '#ffffff', rand(-6, 6), rand(20, 40), 0.45);
+          this.bubble(w.x + rand(-2, 2), w.y + 10, Math.random() < 0.5 ? '#ffffff' : '#ffc2ab', rand(-6, 6), rand(20, 40), 0.45);
         }
       }
       const v = (w.x - ox) / dt;
@@ -846,7 +878,7 @@ export class Game {
     w.vx = w.side * 40;
     this.boom(w.x, w.y, false);
     sound.play('wingLost');
-    this.popups.push({ x: w.x, y: w.y - 14, text: 'SHE BAILED OUT OK!', col: '#ff7a64', t: 0 });
+    this.popups.push({ x: w.x, y: w.y - 14, text: "SHE'S OK!", col: '#ff7a64', t: 0 });
   }
 
   updateShots(dt: number) {
@@ -1300,8 +1332,18 @@ export class Game {
     this.pickups = this.pickups.filter((p) => p.y < H + 14);
   }
 
+  /** A ring of suds and a quick flash on the hero when a power-up is collected. */
+  powerBurst(col: string) {
+    this.powerT = 0.35;
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2;
+      this.bubble(this.px + Math.cos(a) * 9, this.py + Math.sin(a) * 11, i % 3 ? col : '#ffffff', Math.cos(a) * 60, Math.sin(a) * 60, 0.5);
+    }
+  }
+
   collect(p: Pickup) {
     this.addScore(500);
+    this.powerBurst({ wing: '#ff8a74', spread: '#a6e6f2', heavy: '#4fdae6', roll: '#f8d457', bleach: '#ffffff', life: '#7dff8a' }[p.kind]);
     let fanfare = true;
     switch (p.kind) {
       case 'wing':
@@ -1334,7 +1376,7 @@ export class Game {
       case 'life':
         if (this.lives < MAX_LIVES) {
           this.lives++;
-          this.say('1-UP!', 'EXTRA FIGHTER', '#7dff8a');
+          this.say('1-UP!', 'EXTRA LIFE', '#7dff8a');
         } else this.bonus('LIVES FULL', '+5000');
         sound.play('oneup');
         fanfare = false;
@@ -1540,45 +1582,45 @@ export class Game {
     if (this.mode === 'win') this.drawWin();
   }
 
-  drawCraft(img: HTMLCanvasElement, x: number, y: number, sx = 1, s = 1) {
+  drawCraft(img: HTMLCanvasElement, x: number, y: number, s = 1) {
     const g = this.g;
-    if (sx === 1 && s === 1) {
+    if (s === 1) {
       g.drawImage(img, Math.round(x - img.width / 2), Math.round(y - img.height / 2));
       return;
     }
     g.save();
     g.translate(Math.round(x), Math.round(y));
-    g.scale(sx * s, s);
+    g.scale(s, s);
     g.drawImage(img, -img.width / 2, -img.height / 2);
     g.restore();
   }
 
-  /** The player's current sprite, roll squash and altitude scale. */
-  playerLook(): { img: HTMLCanvasElement; sx: number; s: number; lift: number } {
-    const A = this.art;
-    const prop = Math.floor(this.t * 30) % 2;
-    if (this.rolling) {
-      const p = this.rollT / ROLL_T;
-      const c = Math.cos(p * Math.PI * 2);
-      const s = 1 + 0.38 * Math.sin(p * Math.PI);
-      return { img: c < 0 ? A.fighterUnder[prop] : A.fighter[2][prop], sx: Math.sign(c || 1) * Math.max(0.1, Math.abs(c)), s, lift: s };
-    }
-    const s = 0.8 + 0.2 * this.alt;
-    return { img: A.fighter[clamp(Math.round(this.bank), -2, 2) + 2][prop], sx: 1, s, lift: this.alt };
+  /** Cape and hair flutter frame; the two wingmen are out of step with each other and the hero. */
+  flap(offset = 0) {
+    return (Math.floor(this.t * 12) + offset) % FLAPS;
   }
 
-  wingLook(w: Wing): { img: HTMLCanvasElement; sx: number; s: number } {
+  /** Which of the roll frames to show: the Spin Cycle Roll is a two-turn corkscrew. */
+  rollFrame() {
+    return Math.floor((this.rollT / ROLL_T) * ROLL_TURNS * ROLL_FRAMES) % ROLL_FRAMES;
+  }
+
+  /** The player's current sprite, roll growth and altitude scale. */
+  playerLook(): { img: HTMLCanvasElement; s: number; lift: number } {
     const A = this.art;
-    if (w.state === 'peel') {
-      const c = Math.cos(w.t * 9);
-      return { img: c < 0 ? A.wingUnder : A.wing[2], sx: Math.max(0.15, Math.abs(c)) * Math.sign(c || 1), s: Math.max(0.5, 1 - w.t * 0.25) };
-    }
     if (this.rolling) {
-      const p = this.rollT / ROLL_T;
-      const c = Math.cos(p * Math.PI * 2);
-      return { img: c < 0 ? A.wingUnder : A.wing[2], sx: Math.sign(c || 1) * Math.max(0.1, Math.abs(c)), s: 1 + 0.3 * Math.sin(p * Math.PI) };
+      const s = 1 + 0.38 * Math.sin((this.rollT / ROLL_T) * Math.PI);
+      return { img: A.cl.roll[this.rollFrame()], s, lift: s };
     }
-    return { img: A.wing[clamp(Math.round(w.bank), -2, 2) + 2], sx: 1, s: 1 };
+    const s = 0.8 + 0.2 * this.alt;
+    return { img: A.cl.fly[clamp(Math.round(this.bank), -2, 2) + 2][this.flap()], s, lift: this.alt };
+  }
+
+  wingLook(w: Wing): { img: HTMLCanvasElement; s: number } {
+    const A = this.art;
+    if (w.state === 'peel') return { img: A.ig.roll[Math.floor(w.t * 14) % ROLL_FRAMES], s: Math.max(0.5, 1 - w.t * 0.25) };
+    if (this.rolling) return { img: A.ig.roll[this.rollFrame()], s: 1 + 0.3 * Math.sin((this.rollT / ROLL_T) * Math.PI) };
+    return { img: A.ig.fly[clamp(Math.round(w.bank), -2, 2) + 2][this.flap(w.side < 0 ? 1 : 3)], s: 1 };
   }
 
   enemyImg(e: Enemy): HTMLCanvasElement {
@@ -1603,11 +1645,16 @@ export class Game {
     }
     for (const w of this.wings) {
       const l = this.wingLook(w);
-      this.drawCraft(A.shadow(l.img), w.x + 8 * l.s, w.y + 12 * l.s, l.sx, l.s);
+      this.drawCraft(A.shadow(l.img), w.x + 8 * l.s, w.y + 12 * l.s, l.s);
     }
-    if (this.alive && this.flying) {
+    for (const gw of this.ghostWings()) {
+      const img = A.ig.fly[2][this.flap(gw.side < 0 ? 1 : 3)];
+      const gs = 0.8 + 0.2 * this.alt;
+      this.drawCraft(A.shadow(img), gw.x + 1 + 9 * this.alt, gw.y + 1 + 13 * this.alt, gs);
+    }
+    if (this.alive && this.flying && !this.onDeck()) {
       const l = this.playerLook();
-      this.drawCraft(A.shadow(l.img), this.px + 1 + 9 * l.lift, this.py + 1 + 13 * l.lift, l.sx, l.s);
+      this.drawCraft(A.shadow(l.img), this.px + 1 + 9 * l.lift, this.py + 1 + 13 * l.lift, l.s);
     }
     g.globalAlpha = 1;
     // pickups
@@ -1631,19 +1678,47 @@ export class Game {
       g.drawImage(im, Math.round(s.x - im.width / 2), Math.round(s.y - im.height / 2));
     }
     // heroes
+    const m = this.mode === 'pause' ? this.resume : this.mode;
+    const deck = this.onDeck();
     for (const w of this.wings) {
       const l = this.wingLook(w);
-      this.drawCraft(l.img, w.x, w.y, l.sx, l.s);
+      if (this.rolling && w.state !== 'peel') this.drawRollSwirl(w.x, w.y, l.s, false, 0.8);
+      this.drawCraft(l.img, w.x, w.y, l.s);
+      if (this.rolling && w.state !== 'peel') this.drawRollSwirl(w.x, w.y, l.s, true, 0.8);
+      else if (w.state === 'fly' || w.state === 'join') this.drawFistFx(w.x, w.y, w.bank, 1, w.fireT > 0.1, false);
+    }
+    for (const gw of this.ghostWings()) {
+      if (deck) this.drawStanding(gw.x, gw.y, 'ig', m === 'takeoff' && this.modeT > 0.7);
+      else {
+        const gs = 0.8 + 0.2 * this.alt;
+        this.drawCraft(A.ig.fly[2][this.flap(gw.side < 0 ? 1 : 3)], gw.x, gw.y, gs);
+        this.drawFistFx(gw.x, gw.y, 0, gs, false, false);
+      }
     }
     if (this.mode === 'tally') {
       const deckY = (this.scenery.carrierY ?? 0) + DECK_SPOT;
-      g.drawImage(A.hero.victory, Math.round(this.px - 46), Math.round(deckY - 18));
-      g.drawImage(A.partner.victory, Math.round(this.px + 14), Math.round(deckY - 18));
-    }
-    if (this.alive && this.flying && !(this.inv > 0 && Math.floor(this.t * 14) % 2 && !this.rolling)) {
+      g.drawImage(A.hero.victory, Math.round(this.px - 16), Math.round(deckY - 18));
+      const n = this.pendingWings;
+      if (n === 0) g.drawImage(A.partner.victory, Math.round(this.px + 10), Math.round(deckY - 18));
+      for (let i = 0; i < n; i++) g.drawImage(A.partner.victory, Math.round(this.px + (i ? 10 : -42)), Math.round(deckY - 18));
+    } else if (deck && this.alive) this.drawStanding(this.px, this.py, 'cl', m === 'takeoff' && this.modeT > 0.7);
+    if (this.alive && this.flying && !deck) {
       const l = this.playerLook();
-      this.drawCraft(l.img, this.px, this.py, l.sx, l.s);
-    } else if (this.mode === 'tally') this.drawCraft(A.fighter[2][0], this.px, this.py, 1, 0.8);
+      const spin = this.rolling;
+      if (spin) this.drawRollSwirl(this.px, this.py, l.s, false);
+      const blink = this.inv > 0 && Math.floor(this.t * 14) % 2 && !spin;
+      if (!blink) {
+        this.drawCraft(l.img, this.px, this.py, l.s);
+        if (this.powerT > 0 && Math.floor(this.t * 30) % 2) {
+          g.globalAlpha = 0.6;
+          this.drawCraft(A.white(l.img), this.px, this.py, l.s);
+          g.globalAlpha = 1;
+        }
+        if (!spin) this.drawFistFx(this.px, this.py, this.bank, l.s, this.muzzle > 0, true);
+      }
+      if (spin) this.drawRollSwirl(this.px, this.py, l.s, true);
+      else if (this.inv > 0.15) this.drawShield(this.px, this.py, l.s);
+    }
     // effects
     for (const bm of this.booms) {
       const fr = bm.big ? A.boomL : A.boomS;
@@ -1670,6 +1745,130 @@ export class Game {
     if (this.bleachT > 0) {
       g.fillStyle = `rgba(255,255,255,${Math.min(0.85, this.bleachT * 1.4)})`;
       g.fillRect(-4, -4, W + 8, H + 8);
+    }
+  }
+
+  /** Heroes riding the deck: still before the carrier starts to move, then running to the bow. */
+  onDeck(): boolean {
+    const m = this.mode === 'pause' ? this.resume : this.mode;
+    if (m === 'takeoff') return !this.launched && this.scenery.carrierY !== null;
+    if (m === 'landing') return this.alt <= 0.02;
+    return false;
+  }
+
+  /** Ironing Girl's wingmen waiting on the deck or leaping off it, in their formation spots. */
+  ghostWings(): { x: number; y: number; side: -1 | 1 }[] {
+    const m = this.mode === 'pause' ? this.resume : this.mode;
+    if (this.pendingWings <= 0 || !this.alive) return [];
+    if (!(m === 'takeoff' || (m === 'landing' && this.onDeck()))) return [];
+    const out: { x: number; y: number; side: -1 | 1 }[] = [];
+    for (let i = 0; i < this.pendingWings; i++) {
+      const side: -1 | 1 = i === 0 ? -1 : 1;
+      out.push({ x: clamp(this.px + side * 26, 6, W - 6), y: this.py + 5, side });
+    }
+    return out;
+  }
+
+  drawStanding(x: number, y: number, who: 'cl' | 'ig', run: boolean) {
+    const A = this.art;
+    const set = who === 'cl' ? A.hero : A.partner;
+    const frames = run ? set.walk.up : set.idle.up;
+    const f = frames[Math.floor(this.t * (run ? 9 : 2)) % frames.length];
+    this.g.drawImage(f, Math.round(x - 16), Math.round(y - 18));
+  }
+
+  /** A burst of suds where the heroes leave or touch the deck. */
+  suds(x: number, y: number, n = 12) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.PI * (0.1 + 0.8 * Math.random());
+      this.bubble(x + rand(-4, 4), y, Math.random() < 0.5 ? '#ffffff' : '#a6e6f2', Math.cos(a) * rand(30, 80) * (Math.random() < 0.5 ? -1 : 1), Math.sin(a) * rand(10, 60), rand(0.3, 0.7));
+    }
+  }
+
+  /** The Spin Cycle Roll corkscrew: a helix of soap bubbles winding round the spinning hero. */
+  drawRollSwirl(x: number, y: number, s: number, front: boolean, k = 1) {
+    const g = this.g;
+    const p = clamp(this.rollT / ROLL_T, 0, 1);
+    const env = Math.min(1, Math.sin(p * Math.PI) * 1.6);
+    const n = 18;
+    for (let i = 0; i < n; i++) {
+      const u = i / n;
+      const a = p * Math.PI * 2 * ROLL_TURNS + u * Math.PI * 3;
+      const depth = Math.sin(a);
+      if (depth > 0 !== front) continue;
+      const im = this.art.swirl[depth > 0.45 ? 2 : depth > -0.3 ? 1 : 0];
+      const xx = x + Math.cos(a) * (10 + 6 * Math.sin(u * Math.PI)) * s * k;
+      const yy = y + (u - 0.5) * 38 * s * k;
+      g.globalAlpha = env * (0.5 + 0.45 * Math.abs(depth));
+      g.drawImage(im, Math.round(xx - im.width / 2), Math.round(yy - im.height / 2));
+    }
+    g.globalAlpha = 1;
+  }
+
+  /** Invulnerability: a shimmering suds bubble rings the hero while the figure blinks. */
+  drawShield(x: number, y: number, s: number) {
+    const g = this.g;
+    const fade = Math.min(1, this.inv * 2.5);
+    const rx = 19 * s,
+      ry = 21 * s;
+    g.fillStyle = '#e8fbff';
+    g.globalAlpha = fade * (0.16 + 0.06 * Math.sin(this.t * 10));
+    for (let dy = -Math.floor(ry); dy <= ry; dy++) {
+      const half = Math.sqrt(1 - (dy / ry) ** 2) * rx;
+      g.fillRect(Math.round(x - half), Math.round(y + dy), Math.round(half * 2), 1);
+    }
+    const n = 84;
+    g.fillStyle = '#a6e6f2';
+    g.globalAlpha = fade * 0.9;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      g.fillRect(Math.round(x + Math.cos(a) * rx), Math.round(y + Math.sin(a) * ry), 1, 1);
+    }
+    g.fillStyle = '#ffffff';
+    g.globalAlpha = fade;
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + this.t * 3;
+      g.fillRect(Math.round(x + Math.cos(a) * rx) - 1, Math.round(y + Math.sin(a) * ry) - 1, 3, 3);
+    }
+    g.globalAlpha = 1;
+  }
+
+  /**
+   * The glow at the clenched fists: a flash on every shot, a steady cyan charge with Heavy Detergent
+   * and floating suds orbs for each level of Twin/Quad Suds Shot.
+   */
+  drawFistFx(x: number, y: number, bank: number, s: number, flash: boolean, main: boolean) {
+    const g = this.g;
+    const fx = Math.round(x + bank * 1.6 * s),
+      fy = Math.round(y - 12.4 * s);
+    const heavy = main && this.heavy > 0;
+    if (heavy) {
+      g.globalAlpha = 0.55 + 0.25 * Math.sin(this.t * 18);
+      g.fillStyle = '#4fdae6';
+      g.fillRect(fx - 3, fy - 1, 7, 3);
+      g.fillStyle = '#ffffff';
+      g.fillRect(fx - 1, fy - 1, 3, 2);
+      g.globalAlpha = 1;
+    }
+    if (flash) {
+      g.fillStyle = main ? (heavy ? '#a8f4f8' : '#e8fbff') : '#ffe2d8';
+      g.fillRect(fx - 1, fy - 4, 3, 5);
+      g.fillRect(fx - 3, fy - 2, 7, 1);
+      g.fillStyle = '#ffffff';
+      g.fillRect(fx, fy - 3, 1, 3);
+    }
+    if (main && this.spread > 0) {
+      const orbs: [number, number][] = [
+        [-9, -6],
+        [9, -6],
+      ];
+      if (this.spread > 1)
+        orbs.push([-13, -1], [13, -1]);
+      orbs.forEach(([ox, oy], i) => {
+        const im = this.art.swirl[1 + (i % 2 ? 0 : 0)];
+        const bob = Math.round(Math.sin(this.t * 7 + i * 1.3));
+        g.drawImage(im, Math.round(x + ox * s - im.width / 2), Math.round(y + oy * s - im.height / 2 + bob));
+      });
     }
   }
 
@@ -1900,16 +2099,16 @@ export class Game {
     g.drawImage(this.logoA, Math.round(W / 2 - this.logoA.width / 2), 16);
     g.drawImage(this.logoB, Math.round(W / 2 - this.logoB.width / 2), 62);
     const bob = Math.sin(this.t * 2) * 3;
-    const prop = Math.floor(this.t * 30) % 2;
     const bank = Math.round(Math.sin(this.t * 0.9) * 1.4);
+    const fly = (set: 'cl' | 'ig', off: number) => A[set].fly[bank + 2][this.flap(off)];
     g.globalAlpha = 0.3;
-    this.drawCraft(A.shadow(A.fighter[bank + 2][prop]), W / 2 + 14, 134 + bob, 1, 2);
-    this.drawCraft(A.shadow(A.wing[bank + 2]), W / 2 - 56 + 12, 146 - bob, 1, 1.5);
-    this.drawCraft(A.shadow(A.wing[bank + 2]), W / 2 + 56 + 12, 146 - bob, 1, 1.5);
+    this.drawCraft(A.shadow(fly('cl', 0)), W / 2 + 14, 134 + bob, 2);
+    this.drawCraft(A.shadow(fly('ig', 1)), W / 2 - 56 + 12, 146 - bob, 1.5);
+    this.drawCraft(A.shadow(fly('ig', 3)), W / 2 + 56 + 12, 146 - bob, 1.5);
     g.globalAlpha = 1;
-    this.drawCraft(A.wing[bank + 2], W / 2 - 56, 130 - bob, 1, 1.5);
-    this.drawCraft(A.wing[bank + 2], W / 2 + 56, 130 - bob, 1, 1.5);
-    this.drawCraft(A.fighter[bank + 2][prop], W / 2, 116 + bob, 1, 2);
+    this.drawCraft(fly('ig', 1), W / 2 - 56, 130 - bob, 1.5);
+    this.drawCraft(fly('ig', 3), W / 2 + 56, 130 - bob, 1.5);
+    this.drawCraft(fly('cl', 0), W / 2, 116 + bob, 2);
     this.drawMenuBox(`HI ${pad(this.hi)}`, this.titleItems(), 162);
     drawText(g, this.touch ? 'Drag to fly. Fire is automatic.' : 'Arrows move  Z fire  X roll', W / 2, H - 26, '#c9d3ef', 8, 'center');
     drawText(g, 'By Curbside Laundries', W / 2, H - 12, '#8fa0d8', 8, 'center');
@@ -1943,12 +2142,12 @@ export class Game {
     drawText(g, 'Shoot down a whole RED', 14, 118, '#ff8a74', 8);
     drawText(g, 'squadron for a power-up:', 14, 129, '#ff8a74', 8);
     const pk: [PickKind, string, string][] = [
-      ['wing', 'IRONING GIRL', 'wingman plane'],
+      ['wing', 'IRONING GIRL', 'flying wingman'],
       ['spread', 'TWIN/QUAD SUDS', 'wider shots'],
       ['heavy', 'HEAVY DETERGENT', 'stronger shots'],
       ['roll', 'SPIN ROLL', '+1 roll'],
       ['bleach', 'BLEACH BURST', 'clears screen'],
-      ['life', '1-UP', 'extra fighter'],
+      ['life', '1-UP', 'extra life'],
     ];
     pk.forEach(([k, a, b], i) => {
       const y = 144 + i * 24;
