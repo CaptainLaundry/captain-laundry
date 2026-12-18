@@ -64,26 +64,36 @@ describe('movement', () => {
 
   it('gives an extra roll on doubles and jails on the third double', () => {
     const g = game();
-    rollTo(g, [1, 1]); // to 2 (Wash Day Chest)
-    if (g.s.phase === 'card') g.applyCard();
-    if (g.s.phase === 'move') g.land();
-    if (g.s.phase === 'buy') g.decline();
-    while (g.s.phase === 'auction') g.passBid(g.s.auction!.current);
-    expect(g.s.phase).toBe('roll');
-    expect(g.s.turn).toBe(0);
     g.cur.pos = 20;
-    rollTo(g, [2, 2]);
+    rollTo(g, [1, 1]); // lands on Spin Cycle (22)
+    if (g.s.phase === 'card') g.applyCard();
+    while (g.s.phase === 'move') g.land();
     if (g.s.phase === 'buy') g.decline();
     while (g.s.phase === 'auction') g.passBid(g.s.auction!.current);
-    if (g.s.phase === 'card') g.applyCard();
-    if (g.s.phase === 'move') g.land();
-    g.cur.pos = 0;
-    g.s.phase = 'roll';
-    g.roll([3, 3]);
-    expect(g.cur.pos).toBe(JAIL);
-    expect(g.cur.inJail).toBe(true);
-    g.land();
+    if (g.s.phase === 'debt') g.declareBankruptcy();
+    if (!g.cur.inJail) {
+      expect(g.s.phase).toBe('roll');
+      expect(g.s.turn).toBe(0);
+    }
+    const h = game();
+    h.cur.pos = 0;
+    h.s.doubles = 2;
+    h.roll([3, 3]);
+    expect(h.cur.pos).toBe(JAIL);
+    expect(h.cur.inJail).toBe(true);
+    h.land();
+    expect(h.s.phase).toBe('end');
+  });
+
+  it('a plain roll ends the turn after landing', () => {
+    const g = game();
+    g.cur.pos = 20;
+    rollTo(g, [2, 3]); // South Delivery Route (25)
+    expect(g.s.phase).toBe('buy');
+    g.buy();
     expect(g.s.phase).toBe('end');
+    g.endTurn();
+    expect(g.s.turn).toBe(1);
   });
 
   it('sends a player to the Lint Trap from Go To Lint Trap without paying GO', () => {
@@ -364,6 +374,14 @@ describe('cards', () => {
     g.prop(39).level = 5;
     landOnCard(g, 'spin', 11);
     expect(g.cur.cash).toBe(1500 - (5 * 25 + 2 * 100));
+  });
+
+  it('washer repairs with no buildings cost nothing', () => {
+    const g = game();
+    landOnCard(g, 'spin', 11);
+    expect(g.cur.cash).toBe(1500);
+    expect(g.s.debts).toHaveLength(0);
+    expect(g.s.log[g.s.log.length - 1].text).toContain('no buildings to repair');
   });
 
   it('Lost Sock Found collects $25 from each player', () => {

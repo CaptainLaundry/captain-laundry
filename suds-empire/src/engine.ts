@@ -9,7 +9,6 @@ import {
   DECK_NAME,
   DeckId,
   GO_SALARY,
-  GO_TO_JAIL,
   GROUPS,
   GROUP_MEMBERS,
   JAIL,
@@ -719,6 +718,10 @@ export class Engine {
       case 'repairs': {
         const { laundromats, plants } = this.buildingCounts(p.id);
         const cost = laundromats * e.perLaundromat + plants * e.perPlant;
+        if (!cost) {
+          this.log(`${p.name} has no buildings to repair.`, 'card', p.id);
+          break;
+        }
         this.log(`${p.name} pays $${cost} for ${laundromats} Laundromat${laundromats === 1 ? '' : 's'} and ${plants} Plant${plants === 1 ? '' : 's'}.`, 'money', p.id);
         this.charge(p.id, cost, -1, card.title);
         break;
