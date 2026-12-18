@@ -831,7 +831,7 @@ export class App {
       input.max = String(Math.max(min, cur.cash));
       input.step = '1';
       input.value = broke ? '' : String(Math.min(cur.cash, Math.max(min, Math.round(sp.price! * 0.5))));
-      input.placeholder = broke ? 'Not enough cash' : `${money(min)}-${money(cur.cash)}`;
+      input.placeholder = broke ? '—' : `${money(min)}-${money(cur.cash)}`;
       input.disabled = broke;
       input.setAttribute('aria-label', 'Custom bid');
       const bidBtn = button('Bid', broke ? '' : 'primary', () => {

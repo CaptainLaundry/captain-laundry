@@ -237,8 +237,10 @@ export class BoardView {
     this.tokens = this.svg.querySelector('.b-tokens')!;
     this.topLabels = this.svg.querySelector('.b-toplabels')!;
     for (const el of this.svg.querySelectorAll<SVGGElement>('.b-space')) {
-      const texts = [...el.querySelectorAll('.b-name, .b-go, .b-corner-sub, .b-corner-title')].map((t) => t.outerHTML).join('');
-      this.labelHTML.set(Number(el.dataset.i), texts);
+      const i = Number(el.dataset.i);
+      const sel = i === JAIL ? '.b-corner-sub' : '.b-name, .b-go, .b-corner-sub, .b-corner-title';
+      const texts = [...el.querySelectorAll(sel)].map((t) => t.outerHTML).join('');
+      this.labelHTML.set(i, texts);
     }
     this.svg.addEventListener('click', (e) => {
       const el = (e.target as Element).closest('.b-space') as SVGGElement | null;
@@ -337,7 +339,7 @@ export class BoardView {
 
   /** Repeat the names of these spaces above the pieces so a figurine never hides what it stands on. */
   liftLabels(spaces: Iterable<number>) {
-    const ids = [...new Set(spaces)].filter((i) => i !== JAIL).sort((a, b) => a - b);
+    const ids = [...new Set(spaces)].sort((a, b) => a - b);
     const key = ids.join(',');
     if (this.topLabels.dataset.key === key) return;
     this.topLabels.dataset.key = key;
