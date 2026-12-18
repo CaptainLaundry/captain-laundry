@@ -238,7 +238,7 @@ export class BoardView {
     this.topLabels = this.svg.querySelector('.b-toplabels')!;
     for (const el of this.svg.querySelectorAll<SVGGElement>('.b-space')) {
       const i = Number(el.dataset.i);
-      const sel = i === JAIL ? '.b-corner-sub' : '.b-name, .b-go, .b-corner-sub, .b-corner-title';
+      const sel = i === JAIL ? '.b-corner-sub' : '.b-name, .b-price, .b-go, .b-corner-sub, .b-corner-title';
       const texts = [...el.querySelectorAll(sel)].map((t) => t.outerHTML).join('');
       this.labelHTML.set(i, texts);
     }
