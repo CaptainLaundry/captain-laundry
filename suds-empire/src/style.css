@@ -179,22 +179,24 @@ input {
 }
 
 .tok {
-  width: 2.4em;
-  height: 2.4em;
+  width: 2.3em;
+  height: 3.22em;
   flex: none;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.28));
 }
 .tok.tiny {
-  width: 1.5em;
-  height: 1.5em;
+  width: 1.45em;
+  height: 2.03em;
+  vertical-align: middle;
 }
 .tok.big {
-  width: 4.2em;
-  height: 4.2em;
+  width: 4em;
+  height: 5.6em;
 }
 .tok.huge {
-  width: 8em;
-  height: 8em;
+  width: 7em;
+  height: 9.8em;
 }
 
 .ico-lm {
@@ -443,6 +445,9 @@ body.wide .table {
 .b-dyn {
   pointer-events: none;
 }
+.b-owner-fig {
+  filter: drop-shadow(0 1px 0.8px rgba(0, 0, 0, 0.45));
+}
 .b-bld {
   filter: drop-shadow(0 1.2px 0.8px rgba(0, 0, 0, 0.35));
 }
@@ -465,8 +470,23 @@ body.wide .table {
     opacity: 0;
   }
 }
-.b-tokens {
+.b-tokens,
+.b-toplabels {
   pointer-events: none;
+}
+.b-toplabels text {
+  stroke: #fffaf1;
+  stroke-width: 3.2px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.b-toplabels .b-go {
+  stroke: #fffaf1;
+  stroke-width: 6px;
+}
+.b-token-glow {
+  opacity: 0.6;
+  filter: url(#se-blur2);
 }
 .b-token-ring {
   fill: none;
@@ -475,7 +495,7 @@ body.wide .table {
 }
 .b-token.active .b-token-ring {
   stroke: #ffd84a;
-  stroke-width: 3.5;
+  stroke-width: 3;
   animation: ring 1.1s ease-in-out infinite alternate;
 }
 @keyframes ring {
@@ -511,8 +531,8 @@ body.wide .table {
 .c-deco use {
   filter: drop-shadow(0 6px 6px rgba(0, 20, 60, 0.35));
 }
-.c-deck {
-  filter: drop-shadow(0 6px 8px rgba(0, 20, 60, 0.4));
+.c-hero use {
+  filter: drop-shadow(0 8px 8px rgba(0, 20, 60, 0.35));
 }
 
 /* ---------------------------------------------------------------- centre panel */
@@ -677,8 +697,8 @@ body.wide .side {
   filter: grayscale(0.8);
 }
 .pcard .tok {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 56px;
 }
 .pc-main {
   flex: 1;
@@ -1175,11 +1195,11 @@ body:not(.wide) .toast:nth-child(n + 3) {
 }
 .card-face {
   width: min(360px, 88vw);
-  background: #fff;
   border-radius: 18px;
   padding: 14px;
   border: 3px solid #1f4fbf;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  background: linear-gradient(160deg, #ffffff 0%, #f4f7fc 55%, #e3e9f3 100%);
+  box-shadow: 0 1.5px 0 #d7dee9, 0 3px 0 #ffffff, 0 4.5px 0 #c3cbd8, 0 6px 0 #ffffff, 0 7.5px 0 #aeb7c7, 0 26px 50px rgba(0, 0, 0, 0.55);
   text-align: center;
   animation: flip 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.1);
   transform-origin: 50% 50%;
@@ -1225,6 +1245,7 @@ body:not(.wide) .toast:nth-child(n + 3) {
   height: auto;
   display: block;
   border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(11, 26, 58, 0.25);
 }
 .card-face h3 {
   margin: 12px 0 4px;
@@ -1312,6 +1333,35 @@ body:not(.wide) .toast:nth-child(n + 3) {
 }
 .auc-ctl .row {
   justify-content: flex-start;
+}
+.auc-warn {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 2px solid #d6232a;
+  border-left-width: 6px;
+  background: #fff0ee;
+  color: #7d1a16;
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+.auc-warn b {
+  color: #b3141c;
+}
+.auc-ctl .btn.pass-only {
+  background: linear-gradient(180deg, #ff6b5c, #c8261f);
+  border-color: #7d1a16;
+  box-shadow: 0 0 0 3px rgba(255, 216, 74, 0.85), 0 4px 10px rgba(0, 0, 0, 0.25);
+  animation: pass-glow 1.1s ease-in-out infinite alternate;
+}
+@keyframes pass-glow {
+  to {
+    box-shadow: 0 0 0 5px rgba(255, 216, 74, 0.45), 0 4px 10px rgba(0, 0, 0, 0.25);
+  }
+}
+.auc-ctl input:disabled {
+  background: #eef0f4;
+  color: #8a93a6;
+  cursor: not-allowed;
 }
 .auc-ctl input,
 .tr-cash input {
@@ -1603,7 +1653,7 @@ body:not(.wide) .toast:nth-child(n + 3) {
 }
 .setup-hero .hero {
   width: 120px;
-  height: 120px;
+  height: 144px;
   filter: drop-shadow(0 6px 8px rgba(0, 20, 60, 0.4));
 }
 .setup-title small {
@@ -1720,9 +1770,9 @@ body:not(.wide) .toast:nth-child(n + 3) {
   gap: 5px;
 }
 .tok-pick .btn {
-  padding: 3px;
+  padding: 3px 2px 1px;
   min-height: 0;
-  aspect-ratio: 1;
+  aspect-ratio: 0.78;
   border-radius: 12px;
 }
 .tok-pick .btn .tok {

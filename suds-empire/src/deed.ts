@@ -45,7 +45,7 @@ export function deedCard(g: Engine, i: number): string {
   }
   if (sp.kind === 'route') {
     return `<div class="deed route" style="--band:#2a3c4f;--deep:#121a24">
-      <div class="deed-head">${icon('van', 'deed-ico')}<h3>${esc(sp.name)}</h3></div>
+      <div class="deed-head">${icon('fig-van', 'deed-ico')}<h3>${esc(sp.name)}</h3></div>
       <table class="deed-rent">
         ${[1, 2, 3, 4].map((n) => `<tr><td>Rent with ${n} route${n > 1 ? 's' : ''} owned</td><td>${money(ROUTE_RENT[n])}</td></tr>`).join('')}
       </table>

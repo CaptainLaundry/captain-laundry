@@ -590,11 +590,33 @@ export class Engine {
     return a.bidder < 0 ? 10 : a.high + 1;
   }
 
+  /** True when the player can't afford even the minimum bid, so passing is their only move. */
+  cantOutbid(pid: number): boolean {
+    return !!this.s.auction && this.s.players[pid].cash < this.minBid();
+  }
+
+  /** Why a bid is invalid, or null when it would be accepted. */
+  bidError(pid: number, amount: number): string | null {
+    const a = this.s.auction;
+    if (this.s.phase !== 'auction' || !a) return 'There is no auction running.';
+    if (a.current !== pid) return `It is ${this.name(a.current)}'s turn to bid.`;
+    const min = this.minBid();
+    const cash = this.s.players[pid].cash;
+    if (cash < min) {
+      return a.bidder < 0
+        ? `Not enough cash for the $${min} opening bid (you have $${cash}).`
+        : `Not enough cash to beat $${a.high} (you have $${cash}).`;
+    }
+    if (!Number.isFinite(amount)) return `Enter a bid between $${min} and $${cash}.`;
+    const v = Math.floor(amount);
+    if (v < min || v > cash) return `Bid between $${min} and $${cash}.`;
+    return null;
+  }
+
   bid(pid: number, amount: number): boolean {
     const a = this.s.auction;
-    if (this.s.phase !== 'auction' || !a || a.current !== pid) return false;
+    if (this.bidError(pid, amount) || !a) return false;
     amount = Math.floor(amount);
-    if (amount < this.minBid() || amount > this.s.players[pid].cash) return false;
     a.high = amount;
     a.bidder = pid;
     this.events.push({ type: 'bid', player: pid, amount });
