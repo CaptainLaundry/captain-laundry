@@ -83,8 +83,20 @@ export class App {
       if (document.hidden) sound.suspend();
       else sound.resume();
     });
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => this.anchorToasts()).observe(els.panel);
     this.renderHeader();
     this.layout();
+  }
+
+  /** Keeps the action toast sitting just above the centre turn card, however tall that card grows. */
+  private anchorToasts() {
+    const wrap = this.els.boardWrap;
+    if (!this.els.panel.classList.contains('overlay')) {
+      wrap.style.removeProperty('--panel-top');
+      return;
+    }
+    const top = this.els.panel.getBoundingClientRect().top - wrap.getBoundingClientRect().top;
+    wrap.style.setProperty('--panel-top', `${Math.round(top)}px`);
   }
 
   // ---------------------------------------------------------------- lifecycle
@@ -337,7 +349,7 @@ export class App {
           this.board.pulse(e.space, 'rent');
           const a = g.player(e.from);
           const b = g.player(e.to);
-          toast(`<b>${esc(a.name)}</b> pays <b>${esc(b.name)}</b> <b>${money(e.amount)}</b> rent<br><small>${esc(SPACES[e.space].name)}: ${esc(e.detail)}</small>`, 'money', 4200);
+          toast(`<b>${esc(a.name)}</b> pays <b>${esc(b.name)}</b> <b>${money(e.amount)}</b> rent<br><small>${esc(SPACES[e.space].name)}: ${esc(e.detail)}</small>`, 'rent', 4200);
           break;
         }
         case 'buy':
@@ -376,7 +388,7 @@ export class App {
           break;
         case 'tax':
           sfx('pay');
-          toast(`<b>${esc(g.player(e.player).name)}</b> pays ${money(e.amount)} ${esc(SPACES[g.player(e.player).pos].name)}`, 'money');
+          toast(`<b>${esc(g.player(e.player).name)}</b> pays <b>${money(e.amount)}</b> ${esc(SPACES[g.player(e.player).pos].name)}`, 'rent');
           break;
         case 'trade':
           sfx('trade');
@@ -731,6 +743,7 @@ export class App {
     } else if (panel.previousElementSibling !== wrap) {
       wrap.after(panel);
     }
+    this.anchorToasts();
   }
 
   // ---------------------------------------------------------------- banners and handoff

@@ -89,12 +89,11 @@ export function closeAll() {
   for (const m of open.slice()) m.close();
 }
 
-export type ToastKind = 'info' | 'money' | 'bad' | 'build' | 'jail' | 'card' | 'win' | 'buy';
+export type ToastKind = 'info' | 'money' | 'bad' | 'build' | 'jail' | 'card' | 'win' | 'buy' | 'rent';
 
 export function toast(html: string, kind: ToastKind = 'info', ms = 3400) {
   const t = h('div', `toast ${kind}`, html);
-  toastRoot.prepend(t);
-  while (toastRoot.children.length > 3) toastRoot.lastElementChild!.remove();
+  toastRoot.replaceChildren(t);
   requestAnimationFrame(() => t.classList.add('in'));
   setTimeout(() => {
     t.classList.remove('in');
