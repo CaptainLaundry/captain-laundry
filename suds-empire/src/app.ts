@@ -7,7 +7,7 @@ import { acceptsTrade, aiStep, evaluateTrade, planTrade } from './ai';
 import { cardArt, deckBack, dieSVG, icon, tokenBadge } from './art';
 import { sfx, sound } from './audio';
 import { BoardView, Spot } from './board';
-import { DECK_NAME, GROUPS, JAIL, JAIL_FINE, OWNABLE, PLANT_LEVEL, SPACES, TOKEN_BY_ID, mortgageValue } from './data';
+import { DECK_NAME, GROUPS, JAIL, JAIL_FINE, OWNABLE, PLANT_LEVEL, SPACES, TOKEN_BY_ID, TokenId, mortgageValue, normalizeToken } from './data';
 import { deedCard, unmortgageLabel } from './deed';
 import { button, closeAll, closeModal, confirmBox, esc, findModal, h, money, openModal, toast, topModal, wait } from './dom';
 import { Engine, GameEvent, GameState, PlayerState, SeatSetup, TradeOffer, createGame } from './engine';
@@ -96,8 +96,8 @@ export class App {
         [
           { name: 'Captain Laundry', token: 'captain', ai: true, color: '#e63946' },
           { name: 'Ironing Girl', token: 'ironing', ai: true, color: '#2b7de9' },
-          { name: 'The Fold Father', token: 'foldfather', ai: true, color: '#22b573' },
-          { name: 'Stain Slayer Suzy', token: 'suzy', ai: true, color: '#f2a20c' },
+          { name: 'The Fold Father', token: 'van', ai: true, color: '#22b573' },
+          { name: 'Stain Slayer Suzy', token: 'washer', ai: true, color: '#f2a20c' },
         ],
         opts.seed,
       );
@@ -158,7 +158,14 @@ export class App {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return null;
       const s = JSON.parse(raw) as GameState;
-      if (s && s.version === 1 && Array.isArray(s.players)) return s;
+      if (s && s.version === 1 && Array.isArray(s.players)) {
+        const used: TokenId[] = [];
+        for (const p of s.players) {
+          p.token = normalizeToken(String(p.token), used);
+          used.push(p.token);
+        }
+        return s;
+      }
     } catch {
       /* ignore */
     }

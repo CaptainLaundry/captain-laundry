@@ -1,7 +1,7 @@
 // The pre-game setup screen: 2-4 seats, each Human or AI, with a name and a token.
 
 import { icon, tokenBadge } from './art';
-import { SEAT_COLORS, SEAT_NAMES, TOKENS, TOKEN_BY_ID, TokenId } from './data';
+import { SEAT_COLORS, SEAT_NAMES, TOKENS, TOKEN_BY_ID, TokenId, normalizeToken } from './data';
 import { button, esc, h } from './dom';
 import type { GameState, SeatSetup } from './engine';
 
@@ -19,8 +19,8 @@ const SETUP_KEY = 'suds-empire-setup';
 const DEFAULT: SeatDraft[] = [
   { name: 'Player 1', ai: false, token: 'captain', named: false },
   { name: 'Ironing Girl', ai: true, token: 'ironing', named: false },
-  { name: 'The Fold Father', ai: true, token: 'foldfather', named: false },
-  { name: 'Stain Slayer Suzy', ai: true, token: 'suzy', named: false },
+  { name: 'The Fold Father', ai: true, token: 'van', named: false },
+  { name: 'Stain Slayer Suzy', ai: true, token: 'washer', named: false },
 ];
 
 export function loadDraft(): { count: number; seats: SeatDraft[] } {
@@ -28,7 +28,14 @@ export function loadDraft(): { count: number; seats: SeatDraft[] } {
     const raw = localStorage.getItem(SETUP_KEY);
     if (raw) {
       const d = JSON.parse(raw);
-      if (d && Array.isArray(d.seats) && d.seats.length === 4 && d.count >= 2 && d.count <= 4) return d;
+      if (d && Array.isArray(d.seats) && d.seats.length === 4 && d.count >= 2 && d.count <= 4) {
+        const used: TokenId[] = [];
+        for (const s of d.seats as SeatDraft[]) {
+          s.token = normalizeToken(String(s.token), used);
+          used.push(s.token);
+        }
+        return d;
+      }
     }
   } catch {
     /* ignore */
