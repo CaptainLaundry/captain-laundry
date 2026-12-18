@@ -807,28 +807,42 @@ export class App {
     const ctl = h('div', 'auc-ctl');
     if (!cur.ai && !this.pumping) {
       const min = g.minBid();
+      const broke = g.cantOutbid(cur.id);
       ctl.innerHTML = `<div class="auc-turn"><b>${esc(cur.name)}</b>, your bid (cash ${money(cur.cash)})</div>`;
+      if (broke) {
+        const what = a.bidder < 0 ? `make the ${money(min)} opening bid` : `outbid ${money(a.high)}`;
+        ctl.append(h('div', 'auc-warn', `<b>Not enough cash to ${what}</b> &mdash; you have ${money(cur.cash)}. Click <b>Pass</b> to drop out.`));
+      }
       const quick = h('div', 'row');
       const bidTo = (amt: number) => this.act((e) => e.bid(cur.id, amt));
-      for (const inc of [1, 10, 50, 100]) {
-        const amt = a.bidder < 0 ? Math.max(min, inc === 1 ? min : inc) : a.high + inc;
-        quick.append(button(`${money(amt)}`, inc === 10 ? 'primary' : '', () => bidTo(amt), { disabled: amt > cur.cash || amt < min }));
-      }
+      const amounts = [1, 10, 50, 100].map((inc) => (a.bidder < 0 ? Math.max(min, inc === 1 ? min : inc) : a.high + inc));
+      const suggested = amounts.find((amt, k) => k >= 1 && amt <= cur.cash) ?? (amounts[0] <= cur.cash ? amounts[0] : -1);
+      amounts.forEach((amt, k) => {
+        if (amounts.indexOf(amt) !== k) return;
+        const ok = !broke && amt >= min && amt <= cur.cash;
+        quick.append(button(`${money(amt)}`, ok && amt === suggested ? 'primary' : '', () => bidTo(amt), { disabled: !ok, title: ok ? undefined : `You have ${money(cur.cash)}` }));
+      });
       ctl.append(quick);
       const custom = h('div', 'row custom');
       const input = h('input') as HTMLInputElement;
       input.type = 'number';
       input.min = String(min);
-      input.max = String(cur.cash);
+      input.max = String(Math.max(min, cur.cash));
       input.step = '1';
-      input.value = String(Math.min(cur.cash, Math.max(min, Math.round(sp.price! * 0.5))));
+      input.value = broke ? '' : String(Math.min(cur.cash, Math.max(min, Math.round(sp.price! * 0.5))));
+      input.placeholder = broke ? 'Not enough cash' : `${money(min)}-${money(cur.cash)}`;
+      input.disabled = broke;
       input.setAttribute('aria-label', 'Custom bid');
-      custom.append(input, button('Bid', 'primary', () => {
-        const v = Math.floor(Number(input.value));
-        if (v >= min && v <= cur.cash) bidTo(v);
-        else toast(`Bid between ${money(min)} and ${money(cur.cash)}`, 'bad');
-      }), button('Pass', 'danger', () => this.act((e) => e.passBid(cur.id))));
+      const bidBtn = button('Bid', broke ? '' : 'primary', () => {
+        const v = Number(input.value);
+        const err = g.bidError(cur.id, v);
+        if (err) toast(esc(err), 'bad');
+        else bidTo(v);
+      }, { disabled: broke });
+      const passBtn = button('Pass', broke ? 'primary danger big pass-only' : 'danger', () => this.act((e) => e.passBid(cur.id)), { title: broke ? 'Space / Enter' : undefined });
+      custom.append(input, bidBtn, passBtn);
       ctl.append(custom);
+      if (broke) requestAnimationFrame(() => passBtn.focus());
     } else {
       ctl.innerHTML = `<div class="auc-turn">${esc(cur.name)} is deciding<span class="dots"></span></div>`;
     }

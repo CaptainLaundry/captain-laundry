@@ -199,6 +199,44 @@ describe('buying and auctions', () => {
     g.decline();
     expect(g.bid(1, 1501)).toBe(false);
   });
+
+  it('tells a bidder who cannot beat the high bid that they are short, then lets them pass', () => {
+    const g = game(3);
+    rollTo(g, [2, 4]);
+    g.decline();
+    expect(g.bid(1, 170)).toBe(true);
+    g.player(2).cash = 151;
+    expect(g.minBid()).toBe(171);
+    expect(g.cantOutbid(2)).toBe(true);
+    expect(g.cantOutbid(1)).toBe(false);
+    const msg = g.bidError(2, 180);
+    expect(msg).toBe('Not enough cash to beat $170 (you have $151).');
+    expect(g.bidError(2, 151)).toBe(msg);
+    expect(msg).not.toMatch(/between/);
+    expect(g.bid(2, 180)).toBe(false);
+    expect(g.bid(2, 151)).toBe(false);
+    expect(g.s.auction!.high).toBe(170);
+    expect(g.s.auction!.current).toBe(2);
+    expect(g.passBid(2)).toBe(true);
+    expect(g.s.auction!.current).toBe(0);
+    expect(g.passBid(0)).toBe(true);
+    expect(g.prop(6).owner).toBe(1);
+    expect(g.player(1).cash).toBe(1330);
+    expect(g.player(2).cash).toBe(151);
+    expect(g.s.phase).toBe('end');
+  });
+
+  it('explains a short opening bid and keeps the range message for affordable bidders', () => {
+    const g = game(2);
+    rollTo(g, [2, 4]);
+    g.decline();
+    expect(g.bidError(1, 5)).toBe('Bid between $10 and $1500.');
+    expect(g.bidError(1, 40)).toBeNull();
+    expect(g.bidError(0, 40)).toMatch(/turn to bid/);
+    g.player(1).cash = 6;
+    expect(g.cantOutbid(1)).toBe(true);
+    expect(g.bidError(1, 6)).toBe('Not enough cash for the $10 opening bid (you have $6).');
+  });
 });
 
 describe('Laundromats and Commercial Laundry Plants', () => {
