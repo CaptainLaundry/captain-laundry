@@ -263,7 +263,7 @@ export class App {
     if (p.ai) {
       if (s.phase === 'card') {
         this.showCard(false);
-        await wait(this.showMs(1700));
+        await wait(this.showMs(2200));
         if (gen !== this.gen) return;
         closeModal('card');
         g.applyCard();
