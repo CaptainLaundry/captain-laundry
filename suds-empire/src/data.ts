@@ -186,17 +186,7 @@ export const DECK_NAME: Record<DeckId, string> = { spin: 'Spin Cycle', chest: 'W
 
 // ---------------------------------------------------------------- tokens
 
-export type TokenId =
-  | 'captain'
-  | 'ironing'
-  | 'suzy'
-  | 'foldfather'
-  | 'dan'
-  | 'bubbles'
-  | 'van'
-  | 'washer'
-  | 'basket'
-  | 'iron';
+export type TokenId = 'captain' | 'ironing' | 'van' | 'washer' | 'basket' | 'iron';
 
 export interface TokenDef {
   id: TokenId;
@@ -208,15 +198,23 @@ export interface TokenDef {
 export const TOKENS: TokenDef[] = [
   { id: 'captain', name: 'Captain Laundry', kind: 'character', blurb: 'The caped hero of every laundromat.' },
   { id: 'ironing', name: 'Ironing Girl', kind: 'character', blurb: 'Red-haired steam-iron speedster.' },
-  { id: 'suzy', name: 'Stain Slayer Suzy', kind: 'character', blurb: 'Red-haired stain-busting spray ace.' },
-  { id: 'foldfather', name: 'The Fold Father', kind: 'character', blurb: 'Makes offers you cannot refold.' },
-  { id: 'dan', name: 'Delivery Dan', kind: 'character', blurb: 'Pickup and drop-off, never late.' },
-  { id: 'bubbles', name: 'Bubbles McSpin', kind: 'character', blurb: 'Lives for the rinse cycle.' },
   { id: 'van', name: 'Delivery Van', kind: 'collectible', blurb: 'Curbside pickup on wheels.' },
   { id: 'washer', name: 'Golden Washer', kind: 'collectible', blurb: 'A 24-carat front-loader.' },
   { id: 'basket', name: 'Laundry Basket', kind: 'collectible', blurb: 'Wicker, warm and fresh.' },
   { id: 'iron', name: 'Steam Iron', kind: 'collectible', blurb: 'Hot, sharp and wrinkle-free.' },
 ];
+
+/** Token ids from earlier versions (saved games and setup drafts) mapped to today's six. */
+const LEGACY_TOKENS: Record<string, TokenId> = { suzy: 'basket', foldfather: 'van', dan: 'iron', bubbles: 'washer' };
+
+/** A valid token for any stored id, falling back to the first token not already `taken`. */
+export function normalizeToken(id: string, taken: Iterable<TokenId> = []): TokenId {
+  const used = new Set<TokenId>(taken);
+  const known = (t: string): t is TokenId => TOKENS.some((d) => d.id === t);
+  const want = known(id) ? id : LEGACY_TOKENS[id];
+  if (want && !used.has(want)) return want;
+  return (TOKENS.find((t) => !used.has(t.id)) ?? TOKENS[0]).id;
+}
 
 export const TOKEN_BY_ID = Object.fromEntries(TOKENS.map((t) => [t.id, t])) as Record<TokenId, TokenDef>;
 

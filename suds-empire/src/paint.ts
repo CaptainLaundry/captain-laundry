@@ -65,6 +65,12 @@ export const GRADIENTS = `
 <pattern id="se-weave" width="6" height="5" patternUnits="userSpaceOnUse"><path d="M0 1.25Q1.5 0 3 1.25T6 1.25M0 3.75Q1.5 5 3 3.75T6 3.75" stroke="#5a3616" stroke-width=".55" fill="none" opacity=".75"/><path d="M1.5 0V2.5M4.5 2.5V5" stroke="#3d240e" stroke-width=".5" opacity=".6"/></pattern>
 <radialGradient id="se-artSpin" cx=".5" cy=".38" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e3f0ff"/><stop offset="1" stop-color="#a9c8f2"/></radialGradient>
 <radialGradient id="se-artChest" cx=".5" cy=".38" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e9f8e4"/><stop offset="1" stop-color="#b4e0a8"/></radialGradient>
+<linearGradient id="se-royal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a7cf5"/><stop offset=".55" stop-color="#2352d6"/><stop offset="1" stop-color="#14349a"/></linearGradient>
+<linearGradient id="se-vanGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4a68"/><stop offset=".45" stop-color="#18213a"/><stop offset="1" stop-color="#090d1a"/></linearGradient>
+<linearGradient id="se-vanRoof" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d4dcea"/></linearGradient>
+<radialGradient id="se-doorGlass" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#3b5a80"/><stop offset=".45" stop-color="#16263f"/><stop offset="1" stop-color="#05080f"/></radialGradient>
+<linearGradient id="se-ironShell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".28" stop-color="#e3e8f0"/><stop offset=".5" stop-color="#9aa3b5"/><stop offset=".62" stop-color="#6f788c"/><stop offset=".78" stop-color="#cfd6e2"/><stop offset="1" stop-color="#8b94a7"/></linearGradient>
+<linearGradient id="se-ironPanel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f7fb"/><stop offset=".5" stop-color="#b9c1d0"/><stop offset="1" stop-color="#e8edf4"/></linearGradient>
 <filter id="se-drop" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="1.2" dy="2.4" stdDeviation="1.6" flood-color="#0b1a3a" flood-opacity=".38"/></filter>
 <filter id="se-blur2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2"/></filter>
 <filter id="se-blur5" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
