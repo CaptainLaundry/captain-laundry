@@ -27,6 +27,7 @@ export default defineConfig({
       laundromat: resolve(__dirname, 'laundromat/index.html'),
       sock: resolve(__dirname, 'sock-match/index.html'),
       squadron: resolve(__dirname, 'suds-squadron/index.html'),
+      empire: resolve(__dirname, 'suds-empire/index.html'),
       },
     },
   },
