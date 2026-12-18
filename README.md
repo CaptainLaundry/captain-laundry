@@ -41,6 +41,9 @@ Play it at https://captainlaundry.github.io/captain-laundry/sock-match/ or with 
 The twelfth game, **Captain Laundry: Suds Squadron**, is a vertical-scrolling arcade shoot-'em-up with Ironing Girl flying as wingman.
 Play it at https://captainlaundry.github.io/captain-laundry/suds-squadron/ or with the **SUDS SQUADRON** button on the survivor title screen.
 
+The thirteenth game, **Captain Laundry: Suds Empire**, is a property-trading board game for 2 to 4 players, human or AI.
+Play it at https://captainlaundry.github.io/captain-laundry/suds-empire/ or with the **SUDS EMPIRE** button on the survivor title screen.
+
 **Character design:** the standing character rules for every Captain Laundry game, including the signature looks of Captain Laundry and Ironing Girl, are in [DESIGN.md](DESIGN.md). Read them before adding or redrawing a character.
 
 ## Controls
@@ -349,11 +352,38 @@ The game lives in `suds-squadron/` (`suds-squadron/index.html` and `suds-squadro
 Add `?stage=N` to start on a stage, `?touch` to force the on-screen buttons and `?auto` to turn on an autoplayer.
 With `?debug`, in a stage `1` to `6` drop a wingman, spread shot, heavy blaster, roll, bleach burst or 1-UP pickup, `I` adds a wingman, `N` skips to the boss, `B` destroys the boss, `T` lands on the carrier, `G` toggles god mode, `L` takes a hit and `O` toggles the autoplayer.
 
+## Suds Empire
+
+Wash day is here. Two to four laundry tycoons go round a 40-space board buying laundromats, delivery routes and utilities, building Laundromats and Commercial Laundry Plants on full colour sets, and charging rent until only one empire is left. Every seat can be a human (pass-and-play on one device) or an AI rival, with its own name and token.
+
+![Suds Empire](screenshots/suds-empire.png)
+
+| | Mouse / touch | Keyboard |
+|---|---|---|
+| Main action (roll, buy, end turn, OK) | The blue button in the centre panel | Space / Enter |
+| Build, sell and mortgage | **Manage**, or click a player card | M |
+| Trade | **Trade** on your turn | T |
+| Property deed | Click any space on the board | |
+| Close a window | &times; or click outside it | Esc |
+
+- **Tokens:** Captain Laundry, Ironing Girl, Stain Slayer Suzy, The Fold Father, Delivery Dan and Bubbles McSpin, plus the Delivery Van, Golden Washer, Laundry Basket and Steam Iron.
+- **Board:** 22 properties in 8 colour groups from Soapy Corner Coin-Op ($60) to Captain's Flagship Laundry ($400), the North, East, South and West Delivery Routes, the Steam Utility and Water Works, Lint Tax ($200) and Sock Tax ($100), three Spin Cycle and three Wash Day Chest spaces, and the corners GO / Wash Day, Lint Trap / Just Folding, Free Folding and Go to Lint Trap.
+- **Rules:** doubles roll again and three doubles in a row send you to the Lint Trap; passing GO pays $200. Unbought spaces go to auction, where everyone (AI included) bids. A full colour set doubles the base rent. Laundromats are built evenly across a set, and four of them upgrade to a Commercial Laundry Plant (32 Laundromats and 12 Plants in the bank). Delivery Routes pay $25 / $50 / $100 / $200 and Utilities 4&times; or 10&times; the dice. Mortgages pay half the price and cost 10% extra to lift.
+- **Cards:** 16 Spin Cycle and 16 Wash Day Chest cards, each with its own illustration: advances, windfalls, repairs, the Red Sock that sends you to the Lint Trap, and Captain's Rescue cards that get you out.
+- **Lint Trap:** pay $50, play a Captain's Rescue card or try for doubles; after three failed rolls you pay $50 and move.
+- **Money trouble:** if you can't pay, sell buildings and mortgage until you can, or declare bankruptcy and hand everything to your creditor (when you owe the bank, your properties go back on the market unmortgaged). The last player standing wins, with a results table of net worth, rent and buildings.
+- **Trading:** swap properties, cash and Captain's Rescue cards. AI rivals judge offers by colour sets and cash, propose trades of their own and will not hand you a set cheaply.
+- The game saves to the browser after every action, so a reload or a later visit offers **Resume**. **New Game** goes back to setup, and the AI speed button switches between Normal, Fast and Turbo.
+
+The game lives in `suds-empire/` (`suds-empire/index.html` and `suds-empire/src/`). Unlike the pixel-art games, the board, tokens, buildings and card art are crisp vector SVG that stays sharp at any size and pixel density (`suds-empire/src/art.ts` and `suds-empire/src/board.ts`). The rules engine (`suds-empire/src/engine.ts`) is a pure, serialisable state machine with the board and cards in `suds-empire/src/data.ts` and the AI in `suds-empire/src/ai.ts`; the unit tests are in `suds-empire/test/`. Sound effects are synthesized with WebAudio (`src/chip.ts`).
+Add `?auto` to watch four AI players play a whole game and `?seed=N` to fix the dice.
+
 ## Development
 
 ```bash
 npm install
 npm run dev      # local dev server
+npm test         # unit tests (Vitest)
 npm run build    # type-check + production build into dist/
 npm run preview  # serve the production build
 ```
