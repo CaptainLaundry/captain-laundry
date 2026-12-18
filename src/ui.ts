@@ -225,8 +225,14 @@ export class UI {
       sound.play('select');
       location.href = './suds-squadron/';
     });
+    const empire = h('button', 'btn', 'SUDS EMPIRE');
+    empire.title = 'Captain Laundry: Suds Empire, a property board game for 2-4 players';
+    empire.addEventListener('click', () => {
+      sound.play('select');
+      location.href = './suds-empire/';
+    });
     const row = h('div', 'row');
-    row.append(evo, quest, tower, run, spin, wash, kart, fold, stack, mat, sock, squad, this.muteButton());
+    row.append(evo, quest, tower, run, spin, wash, kart, fold, stack, mat, sock, squad, empire, this.muteButton());
     const how = h(
       'p',
       'how',

@@ -11,5 +11,5 @@
     "isolatedModules": true,
     "types": ["vite/client"]
   },
-  "include": ["src", "quest/src", "tower/src", "suds-run/src", "spin-cycle/src", "wash-defense/src", "suds-kart/src", "fold-rush/src", "fold-stack/src", "laundromat/src", "sock-match/src", "suds-squadron/src"]
+  "include": ["src", "quest/src", "tower/src", "suds-run/src", "spin-cycle/src", "wash-defense/src", "suds-kart/src", "fold-rush/src", "fold-stack/src", "laundromat/src", "sock-match/src", "suds-squadron/src", "suds-empire/src", "suds-empire/test"]
 }

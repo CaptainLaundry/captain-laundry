@@ -1,12 +1,13 @@
 # Captain Laundry character design guidelines
 
-These are the standing character rules for every Captain Laundry game in this repo (the survivor game, Quest, Tower of Suds, Suds Run, Spin Cycle, Wash Defense, Suds Kart, Fold Rush, Fold Stack, Captain Laundry's Laundromat, Sock Match and Suds Squadron) and for any future title.
+These are the standing character rules for every Captain Laundry game in this repo (the survivor game, Quest, Tower of Suds, Suds Run, Spin Cycle, Wash Defense, Suds Kart, Fold Rush, Fold Stack, Captain Laundry's Laundromat, Sock Match, Suds Squadron and Suds Empire) and for any future title.
 Follow them for new characters, updates and redraws so the cast stays recognisable from game to game.
 
 ## Standing rules
 
 1. **All future female main characters across Captain Laundry games are redheads.** This covers Wash Defense updates, any new games, and redraws of existing characters. Use vibrant, shaded red hair: deep auburn in the shadows, copper in the midtones and warm ginger highlights. Never flat orange, and never brown or black.
 2. **Shaded arcade character-sheet style.** All character art is drawn in code with the shared shaded painter (`quest/src/gfx.ts`). It uses a fixed top-left light, hand-picked colour ramps (darkest to lightest), part edges and an ink outline (`INK`, `#16131f`). Don't add flat-filled or anti-aliased sprites.
+   The one exception is **Suds Empire**, whose board, tokens and card art must stay razor-sharp at any size and pixel density, so its characters are vector SVG (`suds-empire/src/art.ts`). They keep the same colour ramps as gradients, the top-left light and the `INK` outline, so they read as the same cast.
 3. **Reuse the shared ramps.** Start from `R` in `quest/src/gfx.ts` (navy, silver, red, gold, skin and so on) and the Suds Kart ramps in `suds-kart/src/racers.ts`. Only add a new ramp when nothing fits, and give it 5-7 steps.
 4. **Readable silhouettes.** Each hero has one signature shape that still reads at sprite size, such as Captain Laundry's round helmet and cape or Ironing Girl's ponytail and visor band. Keep it in every pose and from every angle.
 5. **Hair must pop against the costume.** Separate the hair from the suit with a contrasting accent (a silver band, cyan trim or a white cape) and keep the hair hue warmer and more orange than any red or coral in the outfit.
@@ -26,6 +27,7 @@ The hero of every game. A laundromat superhero in a washer-drum helmet.
 | Gloves, boots, shoulders | Silver | `R.silver` |
 | Suds Kart ride | Turbo Washer: a silver washer body with cyan trim, a glass porthole nose and drum wheels. Bubble exhaust. | `R.silver`, `CYAN` |
 | Suds Squadron flight | Flies up the screen in the classic superhero pose: both fists stretched overhead and firing soap bubbles, silver helmet and yellow face between the arms, navy suit with the swirl logo and gold belt, silver boots trailing and the red cape rippling behind. He leans into turns and the Spin Cycle Roll is a corkscrew barrel roll that shows the face, the side and the cape in turn. | `R.silver`, `R.navy`, `R.red`, `R.yellow`, `R.gold` |
+| Suds Empire token | Vector bust on a token disc: silver helmet with ear pods, yellow smiling face, navy suit with the swirl logo and the red cape behind the shoulders. | `R.silver`, `R.navy`, `R.red`, `R.yellow` |
 
 ## Ironing Girl
 
@@ -43,6 +45,19 @@ Her 2D walking sprite set (front, back, side, carry, fold, toss) is in `fold-rus
 | HUD colour | `#ff7a64` (dark partner `#86202a`) | — |
 | Suds Kart ride | Steam-Iron Racer: a pointed silver soleplate, a coral shell with a cyan centre stripe and a silver iron handle at the back. Steam exhaust. | `R.silver`, `CORAL`, `CYAN` |
 | Suds Squadron flight | Flying wingman: the same pose as Captain Laundry at the wingman scale (26x24 against his 34x30). Coral suit with cyan gloves, boots and belt, the steam-iron emblem, the silver visor band with its gold crest, and a white steam cape. Her red hair streams back past her shoulders over the white cape so it pops. Steam beams from her fists. | `CORAL`, `CYAN`, `STEAM`, `HAIR`, `R.silver` |
+| Suds Empire token | Follows the approved Suds Empire mockup: a white and teal suit with the swirl emblem, a white steam cape, the silver visor band with its gold iron crest and full, bright red hair with a ponytail. | `HAIR`, `CYAN`, `STEAM`, `R.silver`, `R.gold` |
+
+## Stain Slayer Suzy
+
+A stain-busting rival introduced in Suds Empire, armed with a spray bottle. As a female main character she is a redhead.
+
+| Part | Look | Ramp |
+|---|---|---|
+| Hair | **Vibrant red**, big and curly, shaded like Ironing Girl's | `HAIR` |
+| Face | Warm skin with freckles, dark eyes, a smile and rosy cheeks | `R.skin` |
+| Goggles | Green-rimmed goggles across her forehead, over the bangs | lime |
+| Suit | Purple top with a lime collar over a lime undershirt | purple, lime |
+| Badge | A spray bottle on the chest | lime |
 
 ## Checklist for new or updated characters
 

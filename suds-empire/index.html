@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#2a1a10" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="description" content="Captain Laundry: Suds Empire - a laundry-tycoon property board game for 2 to 4 players from Curbside Laundries." />
+    <meta property="og:title" content="Captain Laundry: Suds Empire" />
+    <meta property="og:description" content="Buy laundromats, build Commercial Laundry Plants and wash your rivals out of business. Play solo against AI or pass-and-play with up to 4 players!" />
+    <title>Captain Laundry: Suds Empire</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <div id="app">
+      <header class="top">
+        <a class="hub" href="../" title="Back to the Captain Laundry arcade">&#8249; Arcade</a>
+        <div class="brand"><small>CAPTAIN LAUNDRY</small><b>SUDS EMPIRE</b></div>
+        <div class="round" id="round"></div>
+        <nav class="tools">
+          <button type="button" class="btn ghost tool" id="speed" title="How fast AI players move"></button>
+          <button type="button" class="btn ghost tool" id="mute" title="Sound effects"></button>
+          <button type="button" class="btn ghost tool" id="rules">Rules</button>
+          <button type="button" class="btn ghost tool" id="newgame">New Game</button>
+        </nav>
+      </header>
+      <main class="table" id="stage">
+        <section class="board-wrap" id="board-wrap">
+          <div class="board-host" id="board"></div>
+          <div class="panel" id="panel" aria-live="polite"></div>
+          <div class="turn-banner" id="banner"></div>
+        </section>
+        <aside class="side" id="side">
+          <div class="players" id="players"></div>
+          <div class="log" id="log"></div>
+        </aside>
+      </main>
+      <div class="toasts" id="toasts"></div>
+      <div class="modals" id="modals"></div>
+      <div class="setup" id="setup"></div>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
