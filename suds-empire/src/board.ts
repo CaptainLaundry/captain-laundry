@@ -2,16 +2,21 @@
 // drawn upright so every label reads without tilting your head, the colour band faces the centre,
 // and Laundromats / Commercial Laundry Plants sit on the band of each developed property.
 
-import { deckBack, tokenDisc, use } from './art';
-import { GROUPS, JAIL, PLANT_LEVEL, SPACES, SpaceDef } from './data';
+import { use } from './art';
+import { GROUPS, JAIL, PLANT_LEVEL, SPACES, SpaceDef, TokenId } from './data';
 import type { Engine } from './engine';
+import { piece } from './figures';
+import { deckPile } from './minis';
 
 export const BOARD = 1000;
 export const CORNER = 134;
 export const CELL = (BOARD - CORNER * 2) / 9;
 export const BAND = 28;
 export const RIM = 28;
-const TOKEN = 42;
+/** Width of a token piece on the board; its height is 1.4x and its anchor is the pedestal base. */
+const FIG = 46;
+/** Board point where a piece's pedestal stands, plus its scale. */
+export type Spot = [x: number, y: number, scale: number];
 
 export type Side = 'bottom' | 'left' | 'top' | 'right' | 'corner';
 
@@ -77,7 +82,7 @@ function labelLines(lines: string[], cx: number, top: number, size = 12.6, lh = 
 function spaceIcon(sp: SpaceDef, cx: number, cy: number, s: number): string {
   switch (sp.kind) {
     case 'route':
-      return use('van', cx - s / 2, cy - s / 2, s, s);
+      return use('fig-van', cx - s / 2, cy - s * 0.6, s, s * 1.2);
     case 'utility':
       return sp.name.startsWith('Water')
         ? `<g transform="translate(${cx} ${cy}) scale(${s / 40})"><path d="M0 -17C7 -6 12 0 12 6A12 12 0 0 1 -12 6C-12 0 -7 -6 0 -17Z" fill="url(#se-glass)" stroke="#1a5aa0" stroke-width="2"/><path d="M-5 4a6 6 0 0 0 5 7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`
@@ -147,10 +152,10 @@ function drawCorners(): string {
   const C = CORNER;
   // GO / Wash Day
   const go = `<g class="b-space" data-i="0"><rect x="${F}" y="${F}" width="${C}" height="${C}" class="b-cell"/>
-    <text x="${F + C / 2}" y="${F + 30}" class="b-corner-sub" text-anchor="middle">COLLECT $200</text>
-    <text x="${F + C / 2}" y="${F + 44}" class="b-corner-sub" text-anchor="middle">AS YOU PASS</text>
-    <text x="${F + C / 2}" y="${F + 88}" class="b-go" text-anchor="middle">GO</text>
-    <text x="${F + C / 2}" y="${F + 104}" class="b-corner-sub strong" text-anchor="middle">WASH DAY</text>
+    <text x="${F + C / 2}" y="${F + 20}" class="b-corner-sub" text-anchor="middle">COLLECT $200</text>
+    <text x="${F + C / 2}" y="${F + 33}" class="b-corner-sub" text-anchor="middle">AS YOU PASS</text>
+    <text x="${F + C / 2}" y="${F + 77}" class="b-go" text-anchor="middle">GO</text>
+    <text x="${F + C / 2}" y="${F + 94}" class="b-corner-sub strong" text-anchor="middle">WASH DAY</text>
     <path d="M${F + 108} ${F + 120}H${F + 26}M${F + 40} ${F + 111}L${F + 26} ${F + 120}L${F + 40} ${F + 129}" stroke="#d6232a" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     <rect class="b-hit" x="${F}" y="${F}" width="${C}" height="${C}"/></g>`;
   // Lint Trap / Just Folding (bottom-left)
@@ -195,19 +200,23 @@ function drawCenter(): string {
   ${bubbles}
   <text x="500" y="214" text-anchor="middle" class="c-kicker">CAPTAIN LAUNDRY:</text>
   <text x="500" y="290" text-anchor="middle" class="c-logo">SUDS EMPIRE</text>
-  <g class="c-deco">
-    ${use('captain', 150, 150, 120, 120)}
-    ${use('ironing', 730, 150, 120, 120)}
+  <g class="c-hero">
+    <ellipse cx="200" cy="297" rx="54" ry="10" fill="url(#se-shadow)"/>
+    ${use('fig-captain', 132, 140, 136, 163.2)}
+    <ellipse cx="796" cy="297" rx="54" ry="10" fill="url(#se-shadow)"/>
+    ${use('fig-ironing', 728, 140, 136, 163.2)}
   </g>
-  <g transform="translate(176 726) rotate(-9)" class="c-deck" data-deck="spin"><g transform="translate(6 6)" opacity=".5">${deckBack('spin', 150, 96)}</g><g transform="translate(3 3)">${deckBack('spin', 150, 96)}</g>${deckBack('spin', 150, 96)}</g>
-  <g transform="translate(682 712) rotate(8)" class="c-deck" data-deck="chest"><g transform="translate(6 6)" opacity=".5">${deckBack('chest', 150, 96)}</g><g transform="translate(3 3)">${deckBack('chest', 150, 96)}</g>${deckBack('chest', 150, 96)}</g>
-  <g class="c-deco">${use('laundromat', 366, 748, 84, 84)}${use('plant', 552, 742, 104, 89)}</g>`;
+  <g transform="translate(170 716) rotate(-9)" class="c-deck" data-deck="spin">${deckPile('spin')}</g>
+  <g transform="translate(676 702) rotate(8)" class="c-deck" data-deck="chest">${deckPile('chest')}</g>
+  <g class="c-deco">${use('laundromat', 346, 708, 132, 132)}${use('plant', 500, 696, 164, 139.7)}</g>`;
 }
 
 export class BoardView {
   svg: SVGSVGElement;
   private dyn: SVGGElement;
   private tokens: SVGGElement;
+  private topLabels: SVGGElement;
+  private labelHTML = new Map<number, string>();
   private tokenEls = new Map<number, SVGGElement>();
   onSpace: (i: number) => void = () => {};
 
@@ -221,10 +230,16 @@ export class BoardView {
       <rect x="${CORNER}" y="${CORNER}" width="${BOARD - CORNER * 2}" height="${BOARD - CORNER * 2}" fill="none" stroke="#1d2233" stroke-width="2.4"/>
       <g class="b-dyn"></g>
       <g class="b-tokens"></g>
+      <g class="b-toplabels"></g>
     </svg>`;
     this.svg = host.querySelector('svg')!;
     this.dyn = this.svg.querySelector('.b-dyn')!;
     this.tokens = this.svg.querySelector('.b-tokens')!;
+    this.topLabels = this.svg.querySelector('.b-toplabels')!;
+    for (const el of this.svg.querySelectorAll<SVGGElement>('.b-space')) {
+      const texts = [...el.querySelectorAll('.b-name, .b-go, .b-corner-sub, .b-corner-title')].map((t) => t.outerHTML).join('');
+      this.labelHTML.set(Number(el.dataset.i), texts);
+    }
     this.svg.addEventListener('click', (e) => {
       const el = (e.target as Element).closest('.b-space') as SVGGElement | null;
       if (el) this.onSpace(Number(el.dataset.i));
@@ -252,43 +267,47 @@ export class BoardView {
     this.dyn.innerHTML = out;
   }
 
-  /** Centre of a token slot on a space (k-th of n tokens sharing it). */
-  tokenSpot(i: number, k: number, n: number, inJail = false): [number, number] {
+  /**
+   * Where the k-th of n pieces sharing a space stands. Pieces stand towards the edge away from the
+   * space name so labels stay readable, and shrink a little when a space gets crowded.
+   */
+  tokenSpot(i: number, k: number, n: number, inJail = false): Spot {
     const b = cellBox(i);
-    let cx = b.x + b.w / 2;
-    let cy = b.y + b.h / 2;
+    const row = (cx: number, base: number, s: number, gap: number): Spot => [cx + (k - (n - 1) / 2) * gap, base, s];
     if (i === 0) {
-      // A row along the bottom of GO keeps the corner label readable.
-      const step = n <= 1 ? 0 : Math.min(TOKEN * 0.95, (CORNER - TOKEN - 12) / (n - 1));
-      return [b.x + CORNER / 2 + (k - (n - 1) / 2) * step, b.y + CORNER - TOKEN / 2 - 8];
+      const s = n <= 2 ? 0.9 : 0.78;
+      return row(b.x + CORNER / 2, b.y + CORNER - 7, s, n <= 1 ? 0 : Math.min(FIG * s * 0.9, (CORNER - FIG * s - 8) / (n - 1)));
     }
     if (i === JAIL) {
       if (inJail) {
-        cx = b.x + CORNER - 46;
-        cy = b.y + 46;
-      } else {
-        // Just Folding strip along the outer edges.
-        const spots: [number, number][] = [
-          [b.x + 22, b.y + 112],
-          [b.x + 22, b.y + 70],
-          [b.x + 64, b.y + 112],
-          [b.x + 106, b.y + 112],
-        ];
-        return spots[k % 4];
+        const cx = b.x + CORNER - 46;
+        const s = n <= 2 ? 0.72 : 0.62;
+        const spots: [number, number][] =
+          n <= 1 ? [[0, 84]] : n === 2 ? [[-18, 84], [18, 84]] : n === 3 ? [[-18, 62], [18, 62], [0, 86]] : [[-19, 60], [19, 60], [-19, 86], [19, 86]];
+        const [dx, y] = spots[k % spots.length];
+        return [cx + dx, b.y + y, s];
       }
-    } else {
-      // Labels read top-down in every cell, so tokens sit low to keep the space name visible.
-      const t = textArea(b);
-      cx = t.x + t.w / 2;
-      cy = t.y + t.h * (b.side === 'left' || b.side === 'right' ? 0.6 : 0.64);
+      const spots: [number, number][] = [[22, 128], [62, 128], [102, 128], [22, 88]];
+      const [x, y] = spots[k % 4];
+      return [b.x + x, b.y + y, 0.74];
     }
-    if (n <= 1) return [cx, cy];
-    const off = TOKEN * 0.42;
-    const grid: [number, number][] = n === 2 ? [[-off, 0], [off, 0]] : [[-off, -off], [off, -off], [-off, off], [off, off]];
-    const [dx, dy] = grid[k % grid.length];
-    const r = TOKEN / 2 + 2;
-    const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-    return [clamp(cx + dx, b.x + r, b.x + b.w - r), clamp(cy + dy, b.y + r, b.y + b.h - r)];
+    if (b.side === 'corner') {
+      const s = n <= 2 ? 0.9 : 0.74;
+      return row(b.x + CORNER / 2, b.y + CORNER - 26, s, Math.min(FIG * s * 0.9, (CORNER - FIG * s - 8) / Math.max(1, n - 1)));
+    }
+    const t = textArea(b);
+    const cx = t.x + t.w / 2;
+    if (b.side === 'left' || b.side === 'right') {
+      const s = [0.86, 0.82, 0.72, 0.62][Math.min(n, 4) - 1];
+      return row(cx, t.y + t.h - 4, s, FIG * s * 0.8);
+    }
+    const base = t.y + t.h - 6;
+    if (n === 1) return [cx, base, 1];
+    if (n === 2) return [cx + (k ? 17 : -17), base, 0.88];
+    const back = base - 8;
+    const front = base + 3;
+    if (n === 3) return k < 2 ? [cx + (k ? 18 : -18), back, 0.72] : [cx, front, 0.72];
+    return [cx + (k % 2 ? 19 : -19), k < 2 ? back : front, 0.7];
   }
 
   ensureTokens(g: Engine) {
@@ -297,7 +316,7 @@ export class BoardView {
       if (!el) {
         el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         el.setAttribute('class', 'b-token');
-        el.innerHTML = `<g class="b-token-inner"><ellipse cx="0" cy="${TOKEN * 0.46}" rx="${TOKEN * 0.42}" ry="${TOKEN * 0.12}" fill="#000" opacity=".28"/><circle class="b-token-ring" r="${TOKEN * 0.62}"/><g transform="translate(${-TOKEN / 2} ${-TOKEN / 2})"><svg width="${TOKEN}" height="${TOKEN}" viewBox="0 0 100 100" overflow="visible">${tokenDisc(p.token, p.color, 100)}</svg></g></g>`;
+        el.innerHTML = `<g class="b-token-inner"><ellipse class="b-token-glow" cx="0" cy="${FIG * 0.04}" rx="${FIG * 0.6}" ry="${FIG * 0.17}" fill="${p.color}"/><ellipse class="b-token-ring" cx="0" cy="${FIG * 0.03}" rx="${FIG * 0.58}" ry="${FIG * 0.17}"/><svg x="${-FIG / 2}" y="${-FIG * 1.24}" width="${FIG}" height="${FIG * 1.4}" viewBox="0 0 100 140" overflow="visible">${piece(p.token, p.color)}</svg></g>`;
         this.tokens.appendChild(el);
         this.tokenEls.set(p.id, el);
       }
@@ -305,14 +324,34 @@ export class BoardView {
     }
   }
 
-  setToken(pid: number, x: number, y: number, lift = 0, active = false) {
+  setToken(pid: number, x: number, y: number, lift = 0, active = false, scale = 1) {
     const el = this.tokenEls.get(pid);
     if (!el) return;
     el.setAttribute('transform', `translate(${x.toFixed(2)} ${(y - lift).toFixed(2)})`);
+    el.dataset.y = String(y);
     el.classList.toggle('active', active);
     const inner = el.firstElementChild as SVGGElement;
-    const s = 1 + lift / 120;
+    const s = scale * (1 + lift / 120);
     inner.setAttribute('transform', `scale(${s.toFixed(3)})`);
+  }
+
+  /** Repeat the names of these spaces above the pieces so a figurine never hides what it stands on. */
+  liftLabels(spaces: Iterable<number>) {
+    const ids = [...new Set(spaces)].filter((i) => i !== JAIL).sort((a, b) => a - b);
+    const key = ids.join(',');
+    if (this.topLabels.dataset.key === key) return;
+    this.topLabels.dataset.key = key;
+    this.topLabels.innerHTML = ids.map((i) => this.labelHTML.get(i) ?? '').join('');
+  }
+
+  /** Paint pieces back to front so nearer figurines overlap the ones behind; `top` (moving) goes last. */
+  sortDepth(top = -1) {
+    const els = [...this.tokenEls.entries()].sort(([a, ea], [b, eb]) => {
+      if (a === top) return 1;
+      if (b === top) return -1;
+      return Number(ea.dataset.y ?? 0) - Number(eb.dataset.y ?? 0);
+    });
+    for (const [, el] of els) this.tokens.appendChild(el);
   }
 
   raise(pid: number) {
@@ -344,7 +383,7 @@ export class BoardView {
   }
 }
 
-function ownerTab(b: CellBox, color: string, token: string): string {
+function ownerTab(b: CellBox, color: string, token: TokenId): string {
   const pad = 6;
   let x = 0;
   let y = 0;
@@ -368,9 +407,11 @@ function ownerTab(b: CellBox, color: string, token: string): string {
   }
   const cx = x + w / 2;
   const cy = y + h / 2;
-  const s = 22;
+  const fh = 25;
+  const fw = (fh * 100) / 120;
   return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w, h) / 2}" fill="${color}" stroke="#fff" stroke-width="1.6"/>
-  <g transform="translate(${cx - s / 2} ${cy - s / 2})"><svg width="${s}" height="${s}" viewBox="0 0 100 100" overflow="visible">${tokenDisc(token as never, color, 100)}</svg></g>`;
+  <rect x="${x + 1.5}" y="${y + 1.5}" width="${w - 3}" height="${Math.min(h, w) * 0.4}" rx="${Math.min(w, h) * 0.2}" fill="#fff" opacity=".25"/>
+  <g class="b-owner-fig">${use(`fig-${token}`, cx - fw / 2, cy - fh * 0.56, fw, fh)}</g>`;
 }
 
 function mortgageStamp(b: CellBox): string {

@@ -73,9 +73,9 @@ export function showSetup(root: HTMLElement, opts: SetupOptions) {
     const head = h(
       'div',
       'setup-head',
-      `<div class="setup-hero left">${icon('captain', 'hero')}</div>
+      `<div class="setup-hero left">${icon('fig-captain', 'hero')}</div>
        <div class="setup-title"><small>CAPTAIN LAUNDRY:</small><h1>SUDS EMPIRE</h1><p>Buy laundromats, build Commercial Laundry Plants and wash your rivals out of business.</p></div>
-       <div class="setup-hero right">${icon('ironing', 'hero')}</div>`,
+       <div class="setup-hero right">${icon('fig-ironing', 'hero')}</div>`,
     );
     screen.append(head);
 

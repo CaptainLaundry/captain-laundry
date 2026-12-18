@@ -6,7 +6,7 @@
 import { acceptsTrade, aiStep, evaluateTrade, planTrade } from './ai';
 import { cardArt, deckBack, dieSVG, icon, tokenBadge } from './art';
 import { sfx, sound } from './audio';
-import { BoardView } from './board';
+import { BoardView, Spot } from './board';
 import { DECK_NAME, GROUPS, JAIL, JAIL_FINE, OWNABLE, PLANT_LEVEL, SPACES, TOKEN_BY_ID, mortgageValue } from './data';
 import { deedCard, unmortgageLabel } from './deed';
 import { button, closeAll, closeModal, confirmBox, esc, findModal, h, money, openModal, toast, topModal, wait } from './dom';
@@ -434,14 +434,15 @@ export class App {
     for (const [, ids] of groups) {
       ids.forEach((pid, k) => {
         const pos = this.view.pos[pid];
-        const [x, y] = this.board.tokenSpot(pos, k, ids.length, pos === JAIL && this.view.jail[pid]);
-        this.board.setToken(pid, x, y, 0, pid === actor);
+        const [x, y, sc] = this.board.tokenSpot(pos, k, ids.length, pos === JAIL && this.view.jail[pid]);
+        this.board.setToken(pid, x, y, 0, pid === actor, sc);
       });
     }
-    if (actor >= 0 && actor !== this.moving) this.board.raise(actor);
+    this.board.sortDepth(this.moving);
+    this.board.liftLabels(g.s.players.filter((p) => !p.bankrupt && p.id !== this.moving).map((p) => this.view.pos[p.id]));
   }
 
-  private hop(pid: number, from: [number, number], to: [number, number], ms: number, lift: number): Promise<void> {
+  private hop(pid: number, from: Spot, to: Spot, ms: number, lift: number): Promise<void> {
     return new Promise((resolve) => {
       const t0 = performance.now();
       const step = (now: number) => {
@@ -449,7 +450,7 @@ export class App {
         const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
         const x = from[0] + (to[0] - from[0]) * e;
         const y = from[1] + (to[1] - from[1]) * e;
-        this.board.setToken(pid, x, y, Math.sin(Math.PI * t) * lift, true);
+        this.board.setToken(pid, x, y, Math.sin(Math.PI * t) * lift, true, from[2] + (to[2] - from[2]) * e);
         if (t < 1) requestAnimationFrame(step);
         else resolve();
       };
