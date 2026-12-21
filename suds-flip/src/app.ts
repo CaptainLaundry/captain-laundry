@@ -1,6 +1,6 @@
 // The Suds Flip game screen: board, hero cards, turn flow, AI turns, animations, setup and results.
 
-import { chooseMove, type Difficulty } from './ai';
+import { DIFFICULTIES, chooseMove, isDifficulty, type Difficulty } from './ai';
 import { FIG_ID, figureSVG, portraitSVG, setMood, type Mood } from './art';
 import { flipTicks, sfx, sound } from './audio';
 import { CAPTAIN, CELLS, EMPTY, Game, IRONING, colOf, coord, flipsFor, isCorner, opponent, rowOf, type PlayResult, type Player } from './engine';
@@ -17,8 +17,9 @@ export interface Settings {
 
 const NAME: Record<Player, string> = { 1: 'Captain Laundry', 2: 'Ironing Girl' };
 const SIDE: Record<Player, 'cap' | 'iron'> = { 1: 'cap', 2: 'iron' };
-const LEVEL: Record<Difficulty, string> = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+const LEVEL: Record<Difficulty, string> = { kevin: 'Kevin', easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 const LEVEL_INFO: Record<Difficulty, string> = {
+  kevin: 'Plays the worst moves he can find and hands you the corners. Super easy.',
   easy: 'Plays loosely and gives away corners. Great for learning.',
   medium: 'Looks a few moves ahead and grabs every corner it can.',
   hard: 'Alpha-beta search with corner, mobility and edge tactics, and perfect endgames.',
@@ -65,7 +66,7 @@ function loadSettings(): Settings {
     return {
       mode: s.mode === '2p' ? '2p' : '1p',
       human: s.human === IRONING ? IRONING : CAPTAIN,
-      difficulty: ['easy', 'medium', 'hard'].includes(s.difficulty) ? s.difficulty : DEFAULTS.difficulty,
+      difficulty: isDifficulty(s.difficulty) ? s.difficulty : DEFAULTS.difficulty,
       hints: s.hints !== false,
     };
   } catch {
@@ -256,7 +257,7 @@ export class App {
     this.thinking = true;
     this.mood(p, 'think');
     this.render();
-    const pause = { easy: 650, medium: 520, hard: 300 }[this.settings.difficulty] + delay;
+    const pause = { kevin: 700, easy: 650, medium: 520, hard: 300 }[this.settings.difficulty] + delay;
     setTimeout(() => {
       if (gen !== this.gen) return;
       const t0 = performance.now();
@@ -700,9 +701,7 @@ export class App {
         <button type="button" class="btn hero-pick iron" data-v="2">${figureSVG(IRONING, 'pick-fig')}<span><b>Ironing Girl</b><small>light discs &middot; moves second</small></span></button>
       </div></div>
       <div class="field only-1p"><label>AI level</label><div class="seg" data-k="difficulty">
-        <button type="button" class="btn" data-v="easy">Easy</button>
-        <button type="button" class="btn" data-v="medium">Medium</button>
-        <button type="button" class="btn" data-v="hard">Hard</button>
+        ${DIFFICULTIES.map((d) => `<button type="button" class="btn" data-v="${d}">${LEVEL[d]}</button>`).join('\n        ')}
       </div><p class="level-info"></p></div>
       <div class="field"><label>Move hints</label><div class="seg" data-k="hints">
         <button type="button" class="btn" data-v="true">Show</button>

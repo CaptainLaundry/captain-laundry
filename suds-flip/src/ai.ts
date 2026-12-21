@@ -1,4 +1,6 @@
 // Suds Flip AI opponents.
+//   Kevin:  deliberately terrible; hunts for the worst legal move (X-squares, C-squares, tiny flips,
+//           handing the corner or lots of mobility to the human) and never takes a corner by choice.
 //   Easy:   mostly random, sometimes greedy; happy to give away corners.
 //   Medium: a shallow alpha-beta search on a positional table, with a little randomness.
 //   Hard:   iterative-deepening alpha-beta (negamax) with move ordering, a positional / mobility /
@@ -6,7 +8,13 @@
 
 import { CAPTAIN, CELLS, EMPTY, RAYS, isCorner, legalMoves, type Board, type Player } from './engine';
 
-export type Difficulty = 'easy' | 'medium' | 'hard';
+/** Every AI level, weakest first: this is the order the setup screen shows them in. */
+export const DIFFICULTIES = ['kevin', 'easy', 'medium', 'hard'] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
+
+export function isDifficulty(v: unknown): v is Difficulty {
+  return (DIFFICULTIES as readonly unknown[]).includes(v);
+}
 
 export interface AiOptions {
   rng?: () => number;
@@ -284,6 +292,33 @@ function pick<T>(arr: T[], rng: () => number): T {
   return arr[Math.floor(rng() * arr.length) % arr.length];
 }
 
+/**
+ * How sensible a move is for the mover (higher is better); Kevin plays the lowest score. Corners and
+ * edges score high so he dodges them, X- and C-squares score lowest, and a move is penalised further
+ * for every reply it gives the human, especially a corner. Flipping fewer discs is also "worse".
+ */
+export function kevinScore(board: Board, p: Player, m: number): number {
+  const s = new Searcher(board);
+  const flips = s.make(m, p, 0);
+  const opp = 3 - p;
+  const replies = s.moves(opp);
+  let gift = 0;
+  for (const r of replies) {
+    if (isCorner(r)) gift += 500;
+    gift += WEIGHTS[r];
+  }
+  return WEIGHTS[m] * 4 + flips * 3 - replies.length * 6 - gift;
+}
+
+function kevinMove(board: Board, p: Player, moves: number[], rng: () => number): number {
+  const nonCorner = moves.filter((m) => !isCorner(m));
+  const pool = nonCorner.length ? nonCorner : moves;
+  const ranked = pool.map((m) => [m, kevinScore(board, p, m)] as const).sort((a, b) => a[1] - b[1]);
+  // Almost always the very worst move; occasionally one of the next-worst so he isn't a robot.
+  const worst = ranked.slice(0, Math.min(3, ranked.length));
+  return rng() < 0.85 ? worst[0][0] : pick(worst, rng)[0];
+}
+
 function easyMove(board: Board, p: Player, moves: number[], rng: () => number): number {
   if (rng() < 0.35) {
     let best = -1;
@@ -352,6 +387,7 @@ export function chooseMove(board: Board, player: Player, difficulty: Difficulty,
   if (!moves.length) return -1;
   if (moves.length === 1) return moves[0];
   const rng = opts.rng ?? Math.random;
+  if (difficulty === 'kevin') return kevinMove(board, player, moves, rng);
   if (difficulty === 'easy') return easyMove(board, player, moves, rng);
   if (difficulty === 'medium') return mediumMove(board, player, moves, rng, opts.maxDepth);
   return hardMove(board, player, moves, opts);
