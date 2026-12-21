@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#2a170c" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="description" content="Captain Laundry: Suds Flip - Captain Laundry and Ironing Girl face off in the classic disc-flipping strategy game (Othello / Reversi). Play the AI or pass-and-play. From Curbside Laundries." />
+    <meta property="og:title" content="Captain Laundry: Suds Flip" />
+    <meta property="og:description" content="Captain Laundry vs. Ironing Girl Othello: outflank, flip and corner your rival. Three AI levels or two players on one device." />
+    <title>Captain Laundry: Suds Flip</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <div id="app">
+      <header class="top">
+        <a class="hub" href="../" title="Back to the Captain Laundry arcade">&#8249; Arcade</a>
+        <div class="brand"><small>CAPTAIN LAUNDRY &amp; IRONING GIRL</small><b>SUDS FLIP</b></div>
+        <div class="mode-tag" id="mode-tag"></div>
+        <nav class="tools">
+          <button type="button" class="btn ghost tool" id="hints" title="Show or hide legal-move hints (H)"></button>
+          <button type="button" class="btn ghost tool" id="mute" title="Sound effects (M)"></button>
+          <button type="button" class="btn ghost tool" id="menu" title="Change mode, side or difficulty">Menu</button>
+        </nav>
+      </header>
+      <main class="table" id="table">
+        <section class="player" id="p1" data-player="1"></section>
+        <section class="board-col">
+          <div class="board-frame" id="frame">
+            <div class="board" id="board" role="grid" aria-label="Othello board"></div>
+            <div class="notice" id="notice" aria-live="assertive"></div>
+          </div>
+          <div class="status-row">
+            <button type="button" class="btn ghost act" id="undo" title="Take back your last move (U)">&#8630; Undo</button>
+            <div class="status" id="status" aria-live="polite"></div>
+            <button type="button" class="btn ghost act" id="restart" title="Start this match over">&#8635; Restart</button>
+          </div>
+        </section>
+        <section class="player" id="p2" data-player="2"></section>
+      </main>
+      <div class="overlay" id="overlay"></div>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

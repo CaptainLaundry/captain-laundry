@@ -6,8 +6,8 @@ import { defineConfig } from 'vite';
 // platformer at /tower/, the side-scroller at /suds-run/, the first-person blaster at
 // /spin-cycle/, the tower defense game at /wash-defense/, the kart racer at /suds-kart/, the
 // folding arcade game at /fold-rush/, the block puzzle at /fold-stack/, the time-management game at
-// /laundromat/, the match-3 puzzle at /sock-match/, the vertical shooter at /suds-squadron/ and the
-// property board game at /suds-empire/.
+// /laundromat/, the match-3 puzzle at /sock-match/, the vertical shooter at /suds-squadron/, the
+// property board game at /suds-empire/ and the Othello game at /suds-flip/.
 export default defineConfig({
   base: './',
   build: {
@@ -28,6 +28,7 @@ export default defineConfig({
       sock: resolve(__dirname, 'sock-match/index.html'),
       squadron: resolve(__dirname, 'suds-squadron/index.html'),
       empire: resolve(__dirname, 'suds-empire/index.html'),
+      flip: resolve(__dirname, 'suds-flip/index.html'),
       },
     },
   },
