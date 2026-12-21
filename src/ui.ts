@@ -231,8 +231,14 @@ export class UI {
       sound.play('select');
       location.href = './suds-empire/';
     });
+    const flip = h('button', 'btn', 'SUDS FLIP');
+    flip.title = 'Captain Laundry: Suds Flip, Captain Laundry vs. Ironing Girl Othello';
+    flip.addEventListener('click', () => {
+      sound.play('select');
+      location.href = './suds-flip/';
+    });
     const row = h('div', 'row');
-    row.append(evo, quest, tower, run, spin, wash, kart, fold, stack, mat, sock, squad, empire, this.muteButton());
+    row.append(evo, quest, tower, run, spin, wash, kart, fold, stack, mat, sock, squad, empire, flip, this.muteButton());
     const how = h(
       'p',
       'how',
