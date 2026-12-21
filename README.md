@@ -44,6 +44,9 @@ Play it at https://captainlaundry.github.io/captain-laundry/suds-squadron/ or wi
 The thirteenth game, **Captain Laundry: Suds Empire**, is a property-trading board game for 2 to 4 players, human or AI.
 Play it at https://captainlaundry.github.io/captain-laundry/suds-empire/ or with the **SUDS EMPIRE** button on the survivor title screen.
 
+The fourteenth game, **Captain Laundry: Suds Flip**, is Othello (Reversi) with Captain Laundry against Ironing Girl, for one player against the AI or two players on one device.
+Play it at https://captainlaundry.github.io/captain-laundry/suds-flip/ or with the **SUDS FLIP** button on the survivor title screen.
+
 **Character design:** the standing character rules for every Captain Laundry game, including the signature looks of Captain Laundry and Ironing Girl, are in [DESIGN.md](DESIGN.md). Read them before adding or redrawing a character.
 
 ## Controls
@@ -378,6 +381,29 @@ Wash day is here. Two to four laundry tycoons go round a 40-space board buying l
 
 The game lives in `suds-empire/` (`suds-empire/index.html` and `suds-empire/src/`). Unlike the pixel-art games, the board, tokens, buildings and card art are crisp vector SVG that stays sharp at any size and pixel density (`suds-empire/src/figures.ts` for the character figurines and pedestal, `suds-empire/src/collectibles.ts` for the Van, Washer, Basket and Iron, `suds-empire/src/minis.ts` for the building miniatures and card decks, `suds-empire/src/art.ts` and `suds-empire/src/board.ts`). The rules engine (`suds-empire/src/engine.ts`) is a pure, serialisable state machine with the board and cards in `suds-empire/src/data.ts` and the AI in `suds-empire/src/ai.ts`; the unit tests are in `suds-empire/test/`. Sound effects are synthesized with WebAudio (`src/chip.ts`).
 Add `?auto` to watch four AI players play a whole game and `?seed=N` to fix the dice.
+
+## Suds Flip
+
+Captain Laundry and Ironing Girl face off on the classic 8&times;8 board. Captain Laundry plays the dark navy discs and moves first, and Ironing Girl plays the light discs. Place a disc so that it outflanks a straight line of your rival's discs (across, down or diagonally) and every disc in that line flips to your side. Most discs at the end wins.
+
+![Suds Flip](screenshots/suds-flip.png)
+
+| | Mouse | Touch | Keyboard |
+|---|---|---|---|
+| Preview a move | Hover a square | Tap a square once | Arrow keys to move between squares |
+| Play it | Click | Tap the same square again | Enter |
+| Undo | **Undo** | **Undo** | U |
+| Hints / sound | **Hints** / **Sound** | **Hints** / **Sound** | H / M |
+
+- **Modes:** 1 Player against the AI, playing as either Captain Laundry or Ironing Girl, or 2 Players taking turns on one device. **Menu** changes the mode, side, AI level and hints, and **Restart** starts the match over. The last settings are saved.
+- **AI levels:** Easy plays loosely and is happy to give away corners. Medium searches 3 moves ahead on a positional table and always takes a corner. Hard uses iterative-deepening alpha-beta search (about 6 to 8 moves ahead within its time budget) with move ordering and an evaluation of corners, X- and C-square danger, mobility, frontier discs, edge stability and late-game disc parity. With 12 or fewer empty squares left it solves the rest of the game exactly.
+- **Rules:** the standard four-disc start, flips in all eight directions, a forced pass with an on-screen notice when a side has no legal move, and game over when the board is full or neither side can move. The results screen shows the final score and the margin, and celebrates the winner.
+- **Board:** legal-move dots in the colour of the side to move (they can be hidden), a preview of the discs a move would flip with a "+N" count, a gold marker on the last move and a "+N flips" pop-up. Discs drop onto the felt and flipped discs turn over in a 3D coin flip that cascades outward from the new disc.
+- **Heroes:** Captain Laundry and the red-haired Ironing Girl stand beside the board (above it on phones) with live disc counts and a highlight on the side to move. They react with speech bubbles and expressions to big flips (6 or more), corner captures, passes and the final result.
+- **Undo:** in 1-player mode Undo takes back your last move and the AI's reply. In 2-player mode it takes back one move. It also works from the results screen.
+
+The game lives in `suds-flip/` (`suds-flip/index.html` and `suds-flip/src/`). The rules engine (`suds-flip/src/engine.ts`) is a set of pure functions plus a small `Game` class with turn order, passes and undo history, and the AI is in `suds-flip/src/ai.ts`. The heroes are the Suds Empire vector figurines (`suds-empire/src/figures.ts`), so they match that board exactly. `suds-flip/src/art.ts` adds the expression overlays and makes the disc emblems from head-and-shoulders crops of the same figures. Sound effects are synthesized with WebAudio (`src/chip.ts`). The unit tests are in `suds-flip/test/`.
+Add `?auto` to watch the AI play itself.
 
 ## Development
 
