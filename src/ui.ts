@@ -237,8 +237,14 @@ export class UI {
       sound.play('select');
       location.href = './suds-flip/';
     });
+    const cats = h('button', 'btn', 'PERCY & SCHMOE');
+    cats.title = 'Percy & Schmoe: The Great Laundromat Escape, a puzzle platformer starring Percy and Schmoe';
+    cats.addEventListener('click', () => {
+      sound.play('select');
+      location.href = './percy-schmoe/';
+    });
     const row = h('div', 'row');
-    row.append(evo, quest, tower, run, spin, wash, kart, fold, stack, mat, sock, squad, empire, flip, this.muteButton());
+    row.append(evo, quest, tower, run, spin, wash, kart, fold, stack, mat, sock, squad, empire, flip, cats, this.muteButton());
     const how = h(
       'p',
       'how',

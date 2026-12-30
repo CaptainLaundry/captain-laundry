@@ -1,6 +1,6 @@
 # Captain Laundry character design guidelines
 
-These are the standing character rules for every Captain Laundry game in this repo (the survivor game, Quest, Tower of Suds, Suds Run, Spin Cycle, Wash Defense, Suds Kart, Fold Rush, Fold Stack, Captain Laundry's Laundromat, Sock Match, Suds Squadron, Suds Empire and Suds Flip) and for any future title.
+These are the standing character rules for every Captain Laundry game in this repo (the survivor game, Quest, Tower of Suds, Suds Run, Spin Cycle, Wash Defense, Suds Kart, Fold Rush, Fold Stack, Captain Laundry's Laundromat, Sock Match, Suds Squadron, Suds Empire, Suds Flip and Percy & Schmoe) and for any future title.
 Follow them for new characters, updates and redraws so the cast stays recognisable from game to game.
 
 ## Standing rules
@@ -9,6 +9,7 @@ Follow them for new characters, updates and redraws so the cast stays recognisab
 2. **Shaded arcade character-sheet style.** All character art is drawn in code with the shared shaded painter (`quest/src/gfx.ts`). It uses a fixed top-left light, hand-picked colour ramps (darkest to lightest), part edges and an ink outline (`INK`, `#16131f`). Don't add flat-filled or anti-aliased sprites.
    The one exception is **Suds Empire**, whose board, tokens and card art must stay razor-sharp at any size and pixel density, so its characters are vector SVG (`suds-empire/src/figures.ts`, with shared gradients in `suds-empire/src/paint.ts`). They keep the same colour ramps as gradients, the top-left light and the `INK` outline, so they read as the same cast.
    **Suds Flip** reuses the Suds Empire figurines unchanged for its hero cards, results screen and disc emblems (`suds-flip/src/art.ts`), adding only mouth overlays for its expressions.
+   **Percy & Schmoe** is the other exception: Percy and Schmoe are Aaron's real cats, so their sprites, portraits and title art are the approved high-resolution paintings in `percy-schmoe/assets/`. Percy is a chunky orange-and-white British Shorthair with a white blaze, white muzzle and one small ginger smudge on the viewer's left side of his upper lip only. Schmoe is a lean orange mackerel tabby whose ears flatten sideways and back when he is scared. Captain Laundry and Ironing Girl keep their signature looks: washer-drum helmet, navy suit, red cape, and Ironing Girl's vibrant red hair.
    Every Suds Empire token is a full-body collectible figurine standing on a beveled silver pedestal. The player colour lives only on the pedestal's enamel band and the soft glow under the piece on the board, never as a disc or badge frame around the figure.
 3. **Reuse the shared ramps.** Start from `R` in `quest/src/gfx.ts` (navy, silver, red, gold, skin and so on) and the Suds Kart ramps in `suds-kart/src/racers.ts`. Only add a new ramp when nothing fits, and give it 5-7 steps.
 4. **Readable silhouettes.** Each hero has one signature shape that still reads at sprite size, such as Captain Laundry's round helmet and cape or Ironing Girl's ponytail and visor band. Keep it in every pose and from every angle.
@@ -63,6 +64,17 @@ A stain-busting rival introduced in Suds Empire, armed with a spray bottle. As a
 | Suit | Purple top with a lime collar over a lime undershirt | purple, lime |
 | Badge | A spray bottle on the chest | lime |
 | Suds Empire figurine | Full body on the silver pedestal, curls spilling over her shoulders, spray bottle held ready | `HAIR`, purple, lime |
+
+## Percy and Schmoe
+
+The heroes of **Percy & Schmoe: The Great Laundromat Escape**.
+
+| Part | Look |
+|---|---|
+| Percy | Chunky orange-and-white British Shorthair, mostly white body with big ginger patches, ginger head, white blaze, white muzzle and chest, golden eyes. One small ginger smudge sits on the viewer's left upper lip, just below-left of the pink nose. The other side of the lip stays white. |
+| Schmoe | Lean athletic orange mackerel tabby, golden eyes, worried face. When scared, the ears flatten out to the sides and back. |
+| Captain Laundry | Prisoner in the boss room, still in the washer-drum helmet, navy suit and red cape. |
+| Ironing Girl | Red-haired getaway driver in the outro. |
 
 ## Checklist for new or updated characters
 

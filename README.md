@@ -47,6 +47,9 @@ Play it at https://captainlaundry.github.io/captain-laundry/suds-empire/ or with
 The fourteenth game, **Captain Laundry: Suds Flip**, is Othello (Reversi) with Captain Laundry against Ironing Girl, for one player against the AI or two players on one device.
 Play it at https://captainlaundry.github.io/captain-laundry/suds-flip/ or with the **SUDS FLIP** button on the survivor title screen.
 
+The fifteenth game, **Percy & Schmoe: The Great Laundromat Escape**, is a high-resolution puzzle platformer starring Percy and Schmoe.
+Play it at https://captainlaundry.github.io/captain-laundry/percy-schmoe/ or with the **PERCY & SCHMOE** button on the survivor title screen.
+
 **Character design:** the standing character rules for every Captain Laundry game, including the signature looks of Captain Laundry and Ironing Girl, are in [DESIGN.md](DESIGN.md). Read them before adding or redrawing a character.
 
 ## Controls
@@ -404,6 +407,23 @@ Captain Laundry and Ironing Girl face off on the classic 8&times;8 board. Captai
 
 The game lives in `suds-flip/` (`suds-flip/index.html` and `suds-flip/src/`). The rules engine (`suds-flip/src/engine.ts`) is a set of pure functions plus a small `Game` class with turn order, passes and undo history, and the AI is in `suds-flip/src/ai.ts`. The heroes are the Suds Empire vector figurines (`suds-empire/src/figures.ts`), so they match that board exactly. `suds-flip/src/art.ts` adds the expression overlays and makes the disc emblems from head-and-shoulders crops of the same figures. Sound effects are synthesized with WebAudio (`src/chip.ts`). The unit tests are in `suds-flip/test/`.
 Add `?auto` to watch the AI play itself.
+
+## Percy & Schmoe: The Great Laundromat Escape
+
+A 1920×1080 puzzle platformer. Percy, a chunky orange-and-white British Shorthair, shoves carts and drums and zooms under closing gates. Schmoe, a lean orange tabby, jumps high, climbs ledges, and gets scared by steam, vents, and flashlights. Together they break Captain Laundry out of a prison laundromat, and Ironing Girl drives the getaway car.
+
+Play it at https://captainlaundry.github.io/captain-laundry/percy-schmoe/ or with the **PERCY & SCHMOE** button on the survivor title screen.
+
+| | Desktop | Phone / tablet |
+|---|---|---|
+| Move | A/D or arrows | On-screen arrows |
+| Jump | Space, W, or Up | Jump |
+| Shove / knock | E or Shift | Shove |
+| Zoomies | Z or X | Zoom |
+| Swap cats | Tab or Q | Swap |
+| Pause / sound | Esc or P / M | — / M |
+
+The game lives in `percy-schmoe/`. The simulation is in `percy-schmoe/src/sim.ts`, the seven rooms are in `percy-schmoe/src/levels.ts`, and `percy-schmoe/test/playthrough.test.ts` checks that every room can be finished. Percy has one small ginger smudge on the viewer's left side of his upper lip; the other side of the muzzle stays white. Add `?auto` to watch a scripted run, or `?level=3` to start in a room.
 
 ## Development
 
